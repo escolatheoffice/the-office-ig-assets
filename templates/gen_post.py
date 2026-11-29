@@ -86,15 +86,14 @@ def turma(fmtk, txt, tag, size, story_cta=None):
     sq = w == h
     body = f"<div class='tag'>{tag}</div>" if tag else ""
     body += f"<div class='h' style='font-size:{size}px;top:{150 if sq else 300}px'>{fmt(txt)}</div>"
-    rows = [("TH1", "Segunda · 9h às 12h", "Início 11/01"), ("TH2", "Terça · 14h às 17h", "Início 12/01")]
+    rows = [("TH1", "Segunda · 9h às 12h"), ("TH2", "Terça · 14h às 17h")]
     top = 560 if sq else 1000
-    for i, (t, d, s) in enumerate(rows):
+    for i, (t, d) in enumerate(rows):
         y = top + i * (150 if sq else 190)
         body += (f"<div style='position:absolute;left:{80 if sq else 96}px;right:{80 if sq else SAFE['padr']}px;top:{y}px;"
                  f"display:flex;align-items:baseline;gap:28px;border-top:3px solid #262626;padding-top:26px'>"
                  f"<span style='font-weight:900;font-size:{64 if sq else 80}px;color:#D4FF1F'>{t}</span>"
-                 f"<span style='font-weight:800;font-size:{40 if sq else 48}px'>{d}</span>"
-                 f"<span style='margin-left:auto;font-weight:700;font-size:{28 if sq else 32}px;opacity:.5'>{s}</span></div>")
+                 f"<span style='font-weight:800;font-size:{40 if sq else 48}px'>{d}</span></div>")
     body += MARK
     if story_cta: body += f"<div class='cta'>{story_cta}</div>"
     return page(w, h, "#060706", "#FFFFFF", "#D4FF1F", body)
