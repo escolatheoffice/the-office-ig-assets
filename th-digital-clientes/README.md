@@ -5,7 +5,7 @@ Todo dia o **Painel** mostra quem precisa ser avisado e, com um toque, abre o Wh
 com a mensagem pronta.
 
 - Next.js (App Router) + TypeScript + Tailwind CSS
-- Prisma + SQLite (arquivo local), pronto para trocar para Postgres
+- Prisma + SQLite (arquivo), com migrações versionadas
 - Login único (e-mail e senha no `.env`), sessão em cookie httpOnly
 - Funciona como atalho na tela inicial do celular (PWA)
 
@@ -19,7 +19,7 @@ Requisitos: **Node.js 22 ou mais novo** (`node -v`).
 cd th-digital-clientes
 npm install
 cp .env.example .env        # depois edite o .env (veja a seção 2)
-npm run setup               # cria o banco e coloca os 3 clientes de exemplo
+npm run setup               # cria o banco (migrações) e os 3 clientes de exemplo
 npm run dev
 ```
 
@@ -85,41 +85,74 @@ Regras: vencimento = última renovação + 1 mês (mensal) ou + 12 meses (anual)
 dia não existir no mês (ex.: 31), usa o último dia do mês. Tudo no fuso
 America/Sao_Paulo.
 
-## 6. Publicar (Railway ou Render)
+## 6. Publicar (Railway ou Render) — SQLite com disco persistente
 
 > ⚠️ **SQLite precisa de disco persistente.** Em hospedagens sem disco persistente,
 > como a **Vercel** (ou Netlify), o arquivo do banco é apagado a cada deploy/reinício
-> e você **perde todos os dados**. Use Railway ou Render **com volume/disco**,
-> ou troque para Postgres (seção 7).
+> e você **perde todos os dados**. Use Railway ou Render **com volume/disco**.
+> Os dois cobram pelo disco (alguns dólares por mês; confira os preços atuais).
 
-Os dois serviços cobram pelo disco persistente/uso (alguns dólares por mês;
-confira os preços atuais antes de assinar).
+O projeto já vem pronto para isso:
+
+| O quê | Onde |
+|---|---|
+| Configuração do Railway | `th-digital-clientes/railway.json` |
+| Blueprint do Render | `render.yaml` (na raiz do repositório) |
+| Comando de início em produção | `npm run start:prod` |
+| Checagem de saúde (pública, sem dados) | `/api/saude` |
+| Versão do Node | `.node-version` (22) |
+
+O `npm run start:prod` faz, a cada início:
+1. **Confere a configuração** e **não sobe o app** se faltar algo: e-mail, senha,
+   `SESSION_SECRET`, banco fora do disco persistente ou disco não montado. A mensagem
+   de erro aparece nos logs do deploy dizendo exatamente o que falta.
+2. Aplica as migrações do banco (`prisma migrate deploy`). Nunca apaga dados.
+3. Cria os modelos de mensagem que faltarem.
+4. Inicia o app.
+
+**Variáveis de ambiente** (as mesmas nos dois serviços):
+
+| Variável | Valor |
+|---|---|
+| `DATABASE_URL` | `file:/data/dados.db` |
+| `ADMIN_EMAIL` | seu e-mail de login |
+| `ADMIN_PASSWORD` | sua senha (mínimo 8 caracteres) |
+| `SESSION_SECRET` | texto aleatório com 32+ caracteres (veja a seção 2) |
+| `SEED_EXEMPLOS` | opcional: `sim` cria os 3 clientes de exemplo se o banco estiver vazio. Remova depois de testar. |
 
 ### Railway
 
-1. Suba este repositório no GitHub e crie um projeto no Railway a partir dele.
-2. Em **Settings → Root Directory**, coloque `th-digital-clientes`.
-3. Adicione um **Volume** ao serviço com *mount path* `/data`.
-4. Em **Variables**, crie:
-   - `DATABASE_URL` = `file:/data/dados.db`
-   - `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET` (como na seção 2)
-5. **Build command**: `npm install && npm run build`
-6. **Start command**: `npx prisma db push && npm start`
-7. Gere um domínio em **Settings → Networking**. (Opcional: rode
-   `npm run db:seed` pelo shell do Railway para ter os exemplos.)
+1. Em [railway.com](https://railway.com): **New Project → Deploy from GitHub repo** e
+   escolha este repositório.
+2. No serviço, em **Settings**:
+   - **Source → Root Directory**: `/th-digital-clientes`
+   - **Config-as-code → Railway Config File**: `/th-digital-clientes/railway.json`
+     (o Railway não procura esse arquivo dentro da Root Directory sozinho)
+3. Clique com o botão direito no serviço → **Attach Volume** → *mount path* `/data`.
+4. Em **Variables**, crie as variáveis da tabela acima.
+5. Em **Settings → Networking → Generate Domain** para ter o endereço público.
+6. Faça o deploy. Nos logs deve aparecer `✔ Configuração verificada.`
 
 ### Render
 
-1. **New → Web Service**, conecte o repositório.
-2. **Root Directory**: `th-digital-clientes`. Runtime: Node.
-3. **Build Command**: `npm install && npm run build`
-4. **Start Command**: `npx prisma db push && npm start`
-5. Em **Disks**, adicione um disco com *mount path* `/data` (exige plano pago).
-6. Em **Environment**, crie `DATABASE_URL=file:/data/dados.db`, `ADMIN_EMAIL`,
-   `ADMIN_PASSWORD`, `SESSION_SECRET` e `NODE_VERSION=22`.
+1. Em [dashboard.render.com](https://dashboard.render.com): **New → Blueprint** e
+   escolha este repositório. O Render lê o `render.yaml` da raiz e cria o serviço com
+   disco de 1 GB em `/data`, plano *Starter* (o disco exige plano pago),
+   `DATABASE_URL` e `SESSION_SECRET` (gerado automaticamente).
+2. Ele vai pedir `ADMIN_EMAIL` e `ADMIN_PASSWORD`: preencha e confirme.
+3. Aguarde o deploy. O endereço aparece no topo do serviço (`...onrender.com`).
 
-Em produção o cookie de sessão só trafega por **HTTPS** (Railway e Render já
-fornecem).
+### Cuidados
+
+- Rode **uma instância só** (já configurado). SQLite não funciona com várias
+  réplicas ao mesmo tempo.
+- Em produção o cookie de sessão só trafega por **HTTPS** (Railway e Render já
+  fornecem).
+- **Backup**: o banco é o arquivo `/data/dados.db`. Exporte o CSV de vez em quando
+  e, se o serviço oferecer, ative backups do volume/disco.
+- Mudou o `schema.prisma`? Crie a migração localmente com
+  `npx prisma migrate dev --name descricao`, faça commit da pasta
+  `prisma/migrations` e publique; a migração é aplicada sozinha no próximo início.
 
 ### Instalar no celular
 
@@ -127,13 +160,12 @@ Abra o endereço publicado no celular:
 - **Android (Chrome)**: menu ⋮ → *Adicionar à tela inicial*.
 - **iPhone (Safari)**: botão Compartilhar → *Adicionar à Tela de Início*.
 
-## 7. Trocar para Postgres depois
+## 7. E se um dia quiser Postgres?
 
-1. Em `prisma/schema.prisma`, mude `provider = "sqlite"` para `provider = "postgresql"`.
-2. Ponha a URL do Postgres em `DATABASE_URL`.
-3. Rode `npx prisma db push` (ou passe a usar `prisma migrate`).
-
-Os dados do SQLite não são copiados automaticamente: exporte o CSV antes, se precisar.
+O projeto usa SQLite. Para migrar no futuro: mude `provider` para `"postgresql"` em
+`prisma/schema.prisma`, apague a pasta `prisma/migrations`, aponte `DATABASE_URL` para
+o Postgres e gere uma nova migração com `npx prisma migrate dev --name inicial`.
+Os dados não são copiados automaticamente.
 
 ## 8. LGPD e segurança
 
@@ -142,14 +174,13 @@ Os dados do SQLite não são copiados automaticamente: exporte o CSV antes, se p
 - **Excluir cliente** apaga o cadastro e todo o histórico de pagamentos.
 - Nenhuma página ou API funciona sem login (middleware + checagem em cada ação).
 - Segredos só no `.env` (fora do Git); use o `.env.example` como modelo.
-- Backup: copie o arquivo do banco (`prisma/dados.db` local ou `/data/dados.db`
-  no servidor) de vez em quando.
 
 ## Estrutura
 
 ```
 th-digital-clientes/
-├─ prisma/            schema.prisma, seed.ts
+├─ prisma/            schema.prisma, migrations/, seed.ts
+├─ scripts/           verificar-ambiente.mjs (checagem antes de subir)
 ├─ public/            manifest.webmanifest, ícones
 ├─ src/
 │  ├─ app/

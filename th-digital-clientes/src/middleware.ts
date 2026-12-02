@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_SESSAO, tokenValido } from "@/lib/sessao";
 
-// Tudo exige login, exceto a tela de login e os arquivos do PWA (ícones/manifest).
+// Tudo exige login, exceto a tela de login, a checagem de saúde e os arquivos do PWA.
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (pathname === "/login") return NextResponse.next();
+  if (pathname === "/login" || pathname === "/api/saude") return NextResponse.next();
 
   const ok = await tokenValido(req.cookies.get(COOKIE_SESSAO)?.value);
   if (ok) return NextResponse.next();

@@ -1,5 +1,6 @@
-// Para trocar para Postgres: mude provider para "postgresql"
-// e DATABASE_URL para a URL do Postgres.
+// Banco SQLite em arquivo. Local: file:./dados.db (fica em prisma/dados.db).
+// Produção: file:/data/dados.db, com disco persistente montado em /data.
+// Mudou o schema? Crie uma migração com: npx prisma migrate dev --name descricao
 generator client {
   provider = "prisma-client-js"
 }

@@ -1,5 +1,7 @@
-// Dados de exemplo: 3 clientes marcados como "EXEMPLO" + modelos de mensagem.
-// Rode com: npm run db:seed   (pode rodar de novo: não duplica)
+// Modelos de mensagem + 3 clientes de exemplo marcados como "EXEMPLO".
+// Local: npm run db:seed   (pode rodar de novo: não duplica)
+// Produção (--producao, roda a cada início): cria só os modelos que faltarem;
+// os clientes de exemplo só entram se SEED_EXEMPLOS=sim e o banco estiver vazio.
 import { PrismaClient } from "@prisma/client";
 import { CHAVES_MODELO, MODELOS_PADRAO } from "../src/lib/modelos.ts";
 
@@ -24,10 +26,15 @@ async function main() {
     });
   }
 
-  const existentes = await prisma.cliente.count({ where: { observacoes: { startsWith: "EXEMPLO" } } });
-  if (existentes > 0) {
-    console.log("Clientes de exemplo já existem. Nada a fazer.");
-    return;
+  if (process.argv.includes("--producao")) {
+    const total = await prisma.cliente.count();
+    if (process.env.SEED_EXEMPLOS !== "sim" || total > 0) return;
+  } else {
+    const existentes = await prisma.cliente.count({ where: { observacoes: { startsWith: "EXEMPLO" } } });
+    if (existentes > 0) {
+      console.log("Clientes de exemplo já existem. Nada a fazer.");
+      return;
+    }
   }
 
   // Ana: mensal, venceu há 5 dias
