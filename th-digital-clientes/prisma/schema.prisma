@@ -1,0 +1,48 @@
+// Banco SQLite em arquivo. Local: file:./dados.db (fica em prisma/dados.db).
+// Produção: file:/data/dados.db, com disco persistente montado em /data.
+// Mudou o schema? Crie uma migração com: npx prisma migrate dev --name descricao
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Enums como texto (SQLite não tem enum nativo).
+// tipo: MENSAL | ANUAL
+// aviso: NAO_AVISADO | AVISADO | SEM_RESPOSTA
+model Cliente {
+  id              String      @id @default(cuid())
+  nome            String
+  whatsapp        String // só dígitos, com DDD, sem 55
+  plano           String
+  tipo            String // MENSAL | ANUAL
+  valor           Int // centavos
+  ultimaRenovacao DateTime // data (meia-noite UTC do dia)
+  indicadoPor     String?
+  observacoes     String?
+  aviso           String      @default("NAO_AVISADO")
+  criadoEm        DateTime    @default(now())
+  pagamentos      Pagamento[]
+}
+
+model Pagamento {
+  id        String   @id @default(cuid())
+  clienteId String
+  cliente   Cliente  @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  valor     Int // centavos
+  data      DateTime
+  tipo      String // MENSAL | ANUAL
+  criadoEm  DateTime @default(now())
+
+  @@index([clienteId])
+}
+
+// chave: TRES_DIAS_ANTES | NO_DIA | VENCIDO | ANUAL | INDICACAO
+model ModeloMensagem {
+  id    String @id @default(cuid())
+  chave String @unique
+  texto String
+}
