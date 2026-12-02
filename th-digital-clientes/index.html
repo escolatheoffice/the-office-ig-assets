@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TH Digital - Gestão de Clientes</title>
+  <meta name="theme-color" content="#047857">
+  <meta name="robots" content="noindex">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icones/icone-192.png">
+  <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TH Clientes">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <a href="#/" class="marca">TH Digital <span>· Clientes</span></a>
+  </header>
+
+  <main id="tela" class="conteudo"></main>
+
+  <div id="aviso-rapido" class="aviso-rapido" role="status" hidden></div>
+
+  <nav class="menu" aria-label="Menu">
+    <a href="#/" data-menu="painel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10"/></svg>Painel</a>
+    <a href="#/clientes" data-menu="clientes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 21a8 8 0 0116 0"/></svg>Clientes</a>
+    <a href="#/novo" data-menu="novo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo</a>
+    <a href="#/mensagens" data-menu="mensagens">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5z"/></svg>Mensagens</a>
+    <a href="#/backup" data-menu="backup">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Backup</a>
+  </nav>
+
+  <script src="regras.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
