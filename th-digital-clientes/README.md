@@ -5,7 +5,7 @@ Todo dia o **Painel** mostra quem precisa ser avisado e, com um toque, abre o Wh
 com a mensagem pronta.
 
 - Next.js (App Router) + TypeScript + Tailwind CSS
-- Prisma + SQLite (arquivo), com migrações versionadas
+- Prisma + SQLite: arquivo no seu computador, Turso (SQLite na nuvem) na publicação
 - Login único (e-mail e senha no `.env`), sessão em cookie httpOnly
 - Funciona como atalho na tela inicial do celular (PWA)
 
@@ -85,74 +85,81 @@ Regras: vencimento = última renovação + 1 mês (mensal) ou + 12 meses (anual)
 dia não existir no mês (ex.: 31), usa o último dia do mês. Tudo no fuso
 America/Sao_Paulo.
 
-## 6. Publicar (Railway ou Render) — SQLite com disco persistente
+## 6. Publicar de graça (Netlify + Turso)
 
-> ⚠️ **SQLite precisa de disco persistente.** Em hospedagens sem disco persistente,
-> como a **Vercel** (ou Netlify), o arquivo do banco é apagado a cada deploy/reinício
-> e você **perde todos os dados**. Use Railway ou Render **com volume/disco**.
-> Os dois cobram pelo disco (alguns dólares por mês; confira os preços atuais).
+O app roda na **Netlify** (plano gratuito) e o banco fica no **Turso**, que é SQLite
+na nuvem (plano gratuito). No seu computador nada muda: continua o arquivo
+`prisma/dados.db`.
 
-O projeto já vem pronto para isso:
+> Por que não um arquivo SQLite no servidor? Hospedagens gratuitas não têm disco
+> permanente: o arquivo seria apagado a cada deploy e você perderia os clientes.
+> No Turso o banco fica guardado à parte.
 
-| O quê | Onde |
-|---|---|
-| Configuração do Railway | `th-digital-clientes/railway.json` |
-| Blueprint do Render | `render.yaml` (na raiz do repositório) |
-| Comando de início em produção | `npm run start:prod` |
-| Checagem de saúde (pública, sem dados) | `/api/saude` |
-| Versão do Node | `.node-version` (22) |
+> Limites dos planos gratuitos (confira as páginas de preço, porque mudam):
+> Turso tem cerca de 5 GB e 100 bancos, e pede upgrade em vez de cobrar se passar.
+> A Netlify tem uma cota mensal: se acabar, o site fica fora do ar até o mês
+> seguinte. Um app de uma pessoa usa muito pouco das duas.
+> A Netlify permite uso comercial no plano gratuito; a Vercel gratuita não.
 
-O `npm run start:prod` faz, a cada início:
-1. **Confere a configuração** e **não sobe o app** se faltar algo: e-mail, senha,
-   `SESSION_SECRET`, banco fora do disco persistente ou disco não montado. A mensagem
-   de erro aparece nos logs do deploy dizendo exatamente o que falta.
-2. Aplica as migrações do banco (`prisma migrate deploy`). Nunca apaga dados.
-3. Cria os modelos de mensagem que faltarem.
-4. Inicia o app.
+### Passo 1 — Criar o banco no Turso
 
-**Variáveis de ambiente** (as mesmas nos dois serviços):
+1. Crie uma conta grátis em [turso.tech](https://turso.tech) e crie um banco
+   (ex.: `th-clientes`). Escolha a região mais próxima do Brasil que aparecer.
+2. Na página do banco, copie:
+   - a **URL** (começa com `libsql://...turso.io`) → será o `TURSO_DATABASE_URL`;
+   - um **token** (*Create Token*, sem expiração, com leitura e escrita) → será o
+     `TURSO_AUTH_TOKEN`.
 
-| Variável | Valor |
-|---|---|
-| `DATABASE_URL` | `file:/data/dados.db` |
-| `ADMIN_EMAIL` | seu e-mail de login |
-| `ADMIN_PASSWORD` | sua senha (mínimo 8 caracteres) |
-| `SESSION_SECRET` | texto aleatório com 32+ caracteres (veja a seção 2) |
-| `SEED_EXEMPLOS` | opcional: `sim` cria os 3 clientes de exemplo se o banco estiver vazio. Remova depois de testar. |
+   Pela linha de comando do Turso, o equivalente é:
+   ```bash
+   turso db create th-clientes
+   turso db show th-clientes --url
+   turso db tokens create th-clientes
+   ```
 
-### Railway
+Não precisa criar tabelas: o deploy faz isso sozinho.
 
-1. Em [railway.com](https://railway.com): **New Project → Deploy from GitHub repo** e
-   escolha este repositório.
-2. No serviço, em **Settings**:
-   - **Source → Root Directory**: `/th-digital-clientes`
-   - **Config-as-code → Railway Config File**: `/th-digital-clientes/railway.json`
-     (o Railway não procura esse arquivo dentro da Root Directory sozinho)
-3. Clique com o botão direito no serviço → **Attach Volume** → *mount path* `/data`.
-4. Em **Variables**, crie as variáveis da tabela acima.
-5. Em **Settings → Networking → Generate Domain** para ter o endereço público.
-6. Faça o deploy. Nos logs deve aparecer `✔ Configuração verificada.`
+### Passo 2 — Publicar na Netlify
 
-### Render
+1. Crie uma conta grátis em [netlify.com](https://www.netlify.com) e clique em
+   **Add new project → Import an existing project → GitHub**. Escolha este repositório.
+2. Em **Base directory**, coloque `th-digital-clientes`. O resto (comando de build,
+   pasta e versão do Node) vem do arquivo `netlify.toml`.
+3. Em **Environment variables** (pode ser antes do primeiro deploy, em
+   *Add environment variables*), crie:
 
-1. Em [dashboard.render.com](https://dashboard.render.com): **New → Blueprint** e
-   escolha este repositório. O Render lê o `render.yaml` da raiz e cria o serviço com
-   disco de 1 GB em `/data`, plano *Starter* (o disco exige plano pago),
-   `DATABASE_URL` e `SESSION_SECRET` (gerado automaticamente).
-2. Ele vai pedir `ADMIN_EMAIL` e `ADMIN_PASSWORD`: preencha e confirme.
-3. Aguarde o deploy. O endereço aparece no topo do serviço (`...onrender.com`).
+   | Variável | Valor |
+   |---|---|
+   | `TURSO_DATABASE_URL` | a URL `libsql://...` do Passo 1 |
+   | `TURSO_AUTH_TOKEN` | o token do Passo 1 |
+   | `ADMIN_EMAIL` | seu e-mail de login |
+   | `ADMIN_PASSWORD` | sua senha (mínimo 8 caracteres) |
+   | `SESSION_SECRET` | texto aleatório com 32+ caracteres (veja a seção 2) |
+   | `SEED_EXEMPLOS` | opcional: `sim` cria os 3 clientes de exemplo se o banco estiver vazio. Apague depois de testar. |
+
+   Deixe as variáveis valendo para todos os escopos (*All scopes*), que é o padrão.
+4. Clique em **Deploy**. O endereço aparece no topo (`...netlify.app`); dá para
+   trocar o nome em *Site configuration → Change site name*.
+
+### O que acontece a cada deploy (`npm run build:netlify`)
+
+1. **Confere a configuração**: se faltar e-mail, senha, `SESSION_SECRET` ou o banco
+   do Turso, o deploy **para** e o log diz exatamente o que falta.
+2. **Aplica as migrações no Turso** (`scripts/migrar-turso.mjs`). Cada migração roda
+   uma vez só e nunca apaga dados.
+3. Cria os modelos de mensagem (e os exemplos, se `SEED_EXEMPLOS=sim`).
+4. Faz o build do app.
 
 ### Cuidados
 
-- Rode **uma instância só** (já configurado). SQLite não funciona com várias
-  réplicas ao mesmo tempo.
-- Em produção o cookie de sessão só trafega por **HTTPS** (Railway e Render já
-  fornecem).
-- **Backup**: o banco é o arquivo `/data/dados.db`. Exporte o CSV de vez em quando
-  e, se o serviço oferecer, ative backups do volume/disco.
-- Mudou o `schema.prisma`? Crie a migração localmente com
+- Mudou a senha ou outra variável? Em *Deploys → Trigger deploy* faça um novo deploy
+  para ela valer.
+- Mudou o `schema.prisma`? Crie a migração no seu computador com
   `npx prisma migrate dev --name descricao`, faça commit da pasta
-  `prisma/migrations` e publique; a migração é aplicada sozinha no próximo início.
+  `prisma/migrations` e publique: o deploy aplica no Turso sozinho.
+- **Backup**: o plano gratuito do Turso guarda pouco histórico. Exporte o CSV de vez
+  em quando. Pela linha de comando: `turso db shell th-clientes .dump > backup.sql`.
+- O cookie de sessão só trafega por **HTTPS**, que a Netlify já fornece.
 
 ### Instalar no celular
 
@@ -160,14 +167,7 @@ Abra o endereço publicado no celular:
 - **Android (Chrome)**: menu ⋮ → *Adicionar à tela inicial*.
 - **iPhone (Safari)**: botão Compartilhar → *Adicionar à Tela de Início*.
 
-## 7. E se um dia quiser Postgres?
-
-O projeto usa SQLite. Para migrar no futuro: mude `provider` para `"postgresql"` em
-`prisma/schema.prisma`, apague a pasta `prisma/migrations`, aponte `DATABASE_URL` para
-o Postgres e gere uma nova migração com `npx prisma migrate dev --name inicial`.
-Os dados não são copiados automaticamente.
-
-## 8. LGPD e segurança
+## 7. LGPD e segurança
 
 - Guardamos só o necessário: nome, WhatsApp, plano, valor, datas, indicação e
   observações. O formulário avisa para **não** guardar dados sensíveis.
@@ -179,8 +179,9 @@ Os dados não são copiados automaticamente.
 
 ```
 th-digital-clientes/
+├─ netlify.toml      configuração da Netlify
 ├─ prisma/            schema.prisma, migrations/, seed.ts
-├─ scripts/           verificar-ambiente.mjs (checagem antes de subir)
+├─ scripts/           verificar-ambiente.mjs, migrar-turso.mjs (usados no deploy)
 ├─ public/            manifest.webmanifest, ícones
 ├─ src/
 │  ├─ app/

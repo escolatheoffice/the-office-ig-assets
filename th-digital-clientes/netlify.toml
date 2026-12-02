@@ -1,0 +1,9 @@
+# Netlify: configure a "Base directory" do site como th-digital-clientes.
+[build]
+  command = "npm run build:netlify"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Só para o Prisma gerar o cliente; em produção o banco é o Turso.
+  DATABASE_URL = "file:./build.db"
