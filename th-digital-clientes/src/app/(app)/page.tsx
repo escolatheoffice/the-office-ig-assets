@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { SeloAviso, SeloSituacao } from "@/components/Selos";
-import { todosClientes } from "@/lib/consultas";
+import AcoesCliente from "@/components/AcoesCliente";
+import { mensagensDoCliente, textosModelos, todosClientes } from "@/lib/consultas";
 import { descreverDias, formatarDataBR, hojeSP } from "@/lib/datas";
-import { formatarReais } from "@/lib/formato";
+import { centavosParaTexto, formatarReais } from "@/lib/formato";
 import { resumoPainel } from "@/lib/painel";
 
 function Card({ titulo, valor, cor, href }: { titulo: string; valor: string; cor: string; href?: string }) {
@@ -23,6 +24,7 @@ export default async function Painel() {
   const hoje = hojeSP();
   const lista = await todosClientes(hoje);
   const r = resumoPainel(lista);
+  const textos = await textosModelos();
 
   return (
     <div className="space-y-5">
@@ -46,7 +48,9 @@ export default async function Painel() {
           <div className="cartao text-center text-slate-600">Ninguém para avisar hoje. 🎉</div>
         ) : (
           <ul className="space-y-3">
-            {r.paraAvisar.map((c) => (
+            {r.paraAvisar.map((c) => {
+              const { sugerida, opcoes } = mensagensDoCliente(c, textos);
+              return (
               <li key={c.id} className="cartao">
                 <div className="flex items-start justify-between gap-2">
                   <Link href={`/clientes/${c.id}`} className="min-w-0">
@@ -59,8 +63,10 @@ export default async function Painel() {
                   <span>{formatarDataBR(c.vencimentoISO)} · {descreverDias(c.dias)}</span>
                   <SeloAviso aviso={c.aviso} />
                 </div>
+                <AcoesCliente id={c.id} hoje={hoje} valorPadrao={centavosParaTexto(c.valor)} opcoes={opcoes} sugerida={sugerida} />
               </li>
-            ))}
+              );
+            })}
           </ul>
         )}
       </section>

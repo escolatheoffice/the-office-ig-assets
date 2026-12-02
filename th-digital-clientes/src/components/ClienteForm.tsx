@@ -56,7 +56,7 @@ export default function ClienteForm({
       <div className="cartao space-y-4">
         <div>
           <label htmlFor="plano" className="rotulo">Plano</label>
-          <input id="plano" name="plano" defaultValue={v.plano} className="campo" list="planos" placeholder="Ex.: Plano Básico" required />
+          <input id="plano" name="plano" defaultValue={v.plano} className="campo" list="planos" placeholder="Ex.: Básico, Pro, Premium" required />
           <datalist id="planos">{planos.map((p) => <option key={p} value={p} />)}</datalist>
           <Erro msg={e.plano} />
         </div>

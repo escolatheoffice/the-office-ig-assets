@@ -34,6 +34,13 @@ export function modeloPorSituacao(dias: number, tipo: "MENSAL" | "ANUAL"): Chave
   return "INDICACAO"; // cliente em dia: bom momento para pedir indicação
 }
 
+export interface OpcaoMensagem {
+  chave: ChaveModelo;
+  titulo: string;
+  texto: string;
+  url: string;
+}
+
 export interface VariaveisMensagem {
   nome: string;
   plano: string;

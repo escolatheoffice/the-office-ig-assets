@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { exigirLogin } from "@/lib/auth";
 import { type ErrosCliente, validarCliente } from "@/lib/clientes";
-import { isoParaDate } from "@/lib/datas";
+import { dataValida, hojeSP, isoParaDate } from "@/lib/datas";
+import { textoParaCentavos } from "@/lib/formato";
 import { prisma } from "@/lib/prisma";
 
 export interface EstadoForm {
@@ -48,4 +49,49 @@ export async function excluirCliente(id: string) {
   ]);
   revalidatePath("/", "layout");
   redirect("/clientes?excluido=1");
+}
+
+// ---------- Avisos e pagamentos ----------
+
+const AVISOS = ["NAO_AVISADO", "AVISADO", "SEM_RESPOSTA"];
+
+export async function marcarAvisado(id: string) {
+  await exigirLogin();
+  await prisma.cliente.updateMany({ where: { id }, data: { aviso: "AVISADO" } });
+  revalidatePath("/", "layout");
+}
+
+export async function definirAviso(id: string, aviso: string) {
+  await exigirLogin();
+  if (!AVISOS.includes(aviso)) return;
+  await prisma.cliente.updateMany({ where: { id }, data: { aviso } });
+  revalidatePath("/", "layout");
+}
+
+export interface EstadoPagamento {
+  erro?: string;
+  ok?: boolean;
+}
+
+/** Grava o pagamento, atualiza a última renovação e volta o aviso para NAO_AVISADO. */
+export async function registrarPagamento(_e: EstadoPagamento, form: FormData): Promise<EstadoPagamento> {
+  await exigirLogin();
+  const id = String(form.get("clienteId") ?? "");
+  const dataTxt = String(form.get("data") ?? "");
+  const valor = textoParaCentavos(String(form.get("valor") ?? ""));
+
+  if (!dataValida(dataTxt)) return { erro: "Informe a data do pagamento." };
+  if (dataTxt > hojeSP()) return { erro: "A data não pode ser no futuro." };
+  if (valor === null || valor <= 0) return { erro: "Informe um valor maior que zero." };
+
+  const cliente = await prisma.cliente.findUnique({ where: { id } });
+  if (!cliente) return { erro: "Cliente não encontrado." };
+
+  const data = isoParaDate(dataTxt);
+  await prisma.$transaction([
+    prisma.pagamento.create({ data: { clienteId: id, valor, data, tipo: cliente.tipo } }),
+    prisma.cliente.update({ where: { id }, data: { ultimaRenovacao: data, aviso: "NAO_AVISADO" } }),
+  ]);
+  revalidatePath("/", "layout");
+  return { ok: true };
 }

@@ -34,9 +34,9 @@ async function main() {
   // Bruno: mensal, vence em 2 dias
   // Carla: anual, em dia (renovou há 2 meses)
   const exemplos = [
-    { nome: "Ana Exemplo", whatsapp: "11999990001", plano: "Plano Básico", tipo: "MENSAL", valor: 4990, ultimaRenovacao: data(-5, -1), indicadoPor: null },
-    { nome: "Bruno Exemplo", whatsapp: "21999990002", plano: "Plano Pro", tipo: "MENSAL", valor: 7990, ultimaRenovacao: data(2, -1), indicadoPor: "Ana Exemplo" },
-    { nome: "Carla Exemplo", whatsapp: "31999990003", plano: "Plano Pro Anual", tipo: "ANUAL", valor: 79900, ultimaRenovacao: data(0, -2), indicadoPor: null },
+    { nome: "Ana Exemplo", whatsapp: "11999990001", plano: "Básico", tipo: "MENSAL", valor: 4990, ultimaRenovacao: data(-5, -1), indicadoPor: null },
+    { nome: "Bruno Exemplo", whatsapp: "21999990002", plano: "Pro", tipo: "MENSAL", valor: 7990, ultimaRenovacao: data(2, -1), indicadoPor: "Ana Exemplo" },
+    { nome: "Carla Exemplo", whatsapp: "31999990003", plano: "Premium", tipo: "ANUAL", valor: 79900, ultimaRenovacao: data(0, -2), indicadoPor: null },
   ];
 
   for (const e of exemplos) {

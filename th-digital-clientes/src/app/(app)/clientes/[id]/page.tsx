@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import AcoesCliente from "@/components/AcoesCliente";
 import BotaoExcluir from "@/components/BotaoExcluir";
+import EscolhaAviso from "@/components/EscolhaAviso";
 import { SeloAviso, SeloSituacao } from "@/components/Selos";
 import { ROTULO_TIPO, comSituacao } from "@/lib/clientes";
-import { dateParaISO, descreverDias, formatarDataBR } from "@/lib/datas";
-import { formatarReais, formatarWhatsapp } from "@/lib/formato";
+import { mensagensDoCliente, textosModelos } from "@/lib/consultas";
+import { dateParaISO, descreverDias, formatarDataBR, hojeSP } from "@/lib/datas";
+import { centavosParaTexto, formatarReais, formatarWhatsapp } from "@/lib/formato";
 import { prisma } from "@/lib/prisma";
 
 export default async function PaginaCliente({ params }: { params: Promise<{ id: string }> }) {
@@ -14,7 +17,9 @@ export default async function PaginaCliente({ params }: { params: Promise<{ id: 
     include: { pagamentos: { orderBy: [{ data: "desc" }, { criadoEm: "desc" }] } },
   });
   if (!bruto) notFound();
-  const c = comSituacao(bruto);
+  const hoje = hojeSP();
+  const c = comSituacao(bruto, hoje);
+  const { sugerida, opcoes } = mensagensDoCliente(c, await textosModelos());
 
   const linhas: [string, React.ReactNode][] = [
     ["WhatsApp", formatarWhatsapp(c.whatsapp)],
@@ -44,6 +49,12 @@ export default async function PaginaCliente({ params }: { params: Promise<{ id: 
           ))}
         </dl>
       </div>
+
+      <section className="cartao space-y-4">
+        <h2 className="text-lg font-bold">Avisar e renovar</h2>
+        <AcoesCliente id={c.id} hoje={hoje} valorPadrao={centavosParaTexto(c.valor)} opcoes={opcoes} sugerida={sugerida} completo />
+        <EscolhaAviso id={c.id} aviso={c.aviso} />
+      </section>
 
       <section className="cartao">
         <h2 className="mb-2 text-lg font-bold">Histórico de pagamentos</h2>
