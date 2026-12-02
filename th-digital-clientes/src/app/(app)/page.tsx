@@ -6,17 +6,12 @@ import { descreverDias, formatarDataBR, hojeSP } from "@/lib/datas";
 import { centavosParaTexto, formatarReais } from "@/lib/formato";
 import { resumoPainel } from "@/lib/painel";
 
-function Card({ titulo, valor, cor, href }: { titulo: string; valor: string; cor: string; href?: string }) {
-  const corpo = (
-    <>
-      <p className="text-sm font-medium text-slate-600">{titulo}</p>
-      <p className={`mt-1 text-2xl font-bold ${cor}`}>{valor}</p>
-    </>
-  );
-  return href ? (
-    <Link href={href} className="cartao block hover:ring-emerald-400">{corpo}</Link>
-  ) : (
-    <div className="cartao">{corpo}</div>
+function Contador({ titulo, valor, cor, href }: { titulo: string; valor: number; cor: string; href: string }) {
+  return (
+    <Link href={href} className="cartao block p-3 text-center hover:ring-emerald-400">
+      <p className={`text-3xl font-bold ${cor}`}>{valor}</p>
+      <p className="text-sm font-medium leading-tight text-slate-600">{titulo}</p>
+    </Link>
   );
 }
 
@@ -27,19 +22,29 @@ export default async function Painel() {
   const textos = await textosModelos();
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">Painel</h1>
         <p className="text-slate-600">Hoje é {formatarDataBR(hoje)}</p>
       </div>
 
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <Card titulo="Vencidos" valor={String(r.vencidos)} cor="text-red-600" href="/clientes?situacao=VENCIDO" />
-        <Card titulo="Vencem hoje" valor={String(r.vencemHoje)} cor="text-orange-600" href="/clientes?situacao=HOJE" />
-        <Card titulo="Vencem em 7 dias" valor={String(r.vencem7Dias)} cor="text-amber-600" />
-        <Card titulo="Receita mensal estimada" valor={formatarReais(r.receitaMensal)} cor="text-emerald-700" />
-        <Card titulo="A receber em 7 dias" valor={formatarReais(r.aReceber7Dias)} cor="text-slate-900" />
-        <Card titulo="Valor em atraso" valor={formatarReais(r.valorEmAtraso)} cor="text-red-600" />
+      <section className="grid grid-cols-3 gap-2">
+        <Contador titulo="Vencidos" valor={r.vencidos} cor="text-red-600" href="/clientes?situacao=VENCIDO" />
+        <Contador titulo="Vencem hoje" valor={r.vencemHoje} cor="text-orange-600" href="/clientes?situacao=HOJE" />
+        <Contador titulo="Vencem em 7 dias" valor={r.vencem7Dias} cor="text-amber-600" href="/clientes?ordem=venc_asc" />
+      </section>
+
+      <section className="cartao divide-y divide-slate-100 py-1">
+        {([
+          ["Receita mensal estimada", r.receitaMensal, "text-emerald-700"],
+          ["A receber em 7 dias", r.aReceber7Dias, "text-slate-900"],
+          ["Valor em atraso", r.valorEmAtraso, "text-red-600"],
+        ] as const).map(([titulo, valor, cor]) => (
+          <div key={titulo} className="flex items-center justify-between gap-2 py-2">
+            <span className="text-slate-600">{titulo}</span>
+            <span className={`text-lg font-bold ${cor}`}>{formatarReais(valor)}</span>
+          </div>
+        ))}
       </section>
 
       <section>
