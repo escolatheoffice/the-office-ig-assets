@@ -1,0 +1,11 @@
+{
+  "tema": "Como criar um site com IA para uma loja",
+  "duracao_cena": 3.4,
+  "cenas": [
+    {"tipo": "gancho", "rotulo": "DONO DE LOJA", "titulo": "Seu cliente procura sua loja e *não acha nada?*", "apoio": "Dá para resolver isso com IA"},
+    {"tipo": "texto", "rotulo": "O ERRO", "titulo": "Achar que site é *caro e demorado*", "apoio": "Por isso muita loja fica só no Instagram"},
+    {"tipo": "texto", "rotulo": "POR QUE ISSO TRAVA", "titulo": "Sem site, o cliente fica na dúvida", "apoio": "Ele não acha produtos, horário e contato. E compra de quem aparece primeiro."},
+    {"tipo": "passos", "rotulo": "FAÇA HOJE", "titulo": "Crie o site da sua loja com IA", "passos": ["Descreva sua loja: o que vende e para quem", "Peça para a IA montar a página e use fotos reais", "Coloque um botão que abre seu WhatsApp"]},
+    {"tipo": "fechamento", "titulo": "Na The Office você aprende isso *na prática*", "apoio": "Meta Ads + Sites com IA", "apoio2": "Escola presencial • Inauguração em 2027", "cta": "Comenta EU QUERO"}
+  ]
+}
