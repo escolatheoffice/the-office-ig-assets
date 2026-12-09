@@ -467,10 +467,10 @@ def propaganda(c):
     sc = Scene(W, H, c.frames, c.tmp)
     land = c.ori == "l"
     if c.kind == "intro":
-        sc.image_bg(gfx.rays(W, H, YEL, (255, 214, 64), RED, 22, .45))
+        sc.image_bg(gfx.rays(W, H, RED, RED_D, YEL, 22, .45))
         lg = _logo(c, width=c.S(760 if not land else 620), light_bg=True)
         sc.layer(lg, cx=W // 2 if not land else int(W * .38), cy=H // 2 - c.S(80), t=.2, d=.7, kind="pop")
-        rb = gfx.pill(BRAND["since"].upper() + "  ·  " + BRAND["city"].upper(), "mont", c.S(34), WHT, RED, wght=800, spacing=c.S(4),
+        rb = gfx.pill(BRAND["since"].upper() + "  ·  " + BRAND["city"].upper(), "mont", c.S(34), WHT, BLK, wght=800, spacing=c.S(4),
                       outline=BLK, ow=c.S(4))
         sc.layer(rb, cx=W // 2 if not land else int(W * .38), cy=H // 2 + lg.height // 2 + c.S(10), t=.9, d=.5, kind="up", slide=c.S(40))
         mas = gfx.mascot(c.brand_dir, c.S(620 if not land else 760))

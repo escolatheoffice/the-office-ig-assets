@@ -429,6 +429,9 @@ class H(BaseHTTPRequestHandler):
 
 
 def main():
+    dflt = os.path.join(ROOT, 'brand_default', 'logo.png')
+    if os.path.exists(dflt) and not os.path.exists(os.path.join(D_BRAND, 'logo.png')):
+        shutil.copy(dflt, os.path.join(D_BRAND, 'logo.png'))
     port = int(os.environ.get("PORT", 8765))
     music.ensure_library(DATA)
     # recupera estado: criações interrompidas viram erro; limpa temporários
