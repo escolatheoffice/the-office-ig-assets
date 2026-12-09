@@ -1,0 +1,31 @@
+// E2E no navegador (Playwright): upload → estilo → ajustes → criar 3 versões → progresso → reprodução → galeria
+const { chromium } = require('playwright');
+const [,, base, shots, ...photos] = process.argv;
+(async () => {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const p = await ctx.newPage(); const errs = [];
+  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  await p.goto(base); await p.screenshot({ path: shots + '/1_home.png' });
+  await p.click('.bigcard.c-red');
+  await p.setInputFiles('#file', photos);
+  await p.waitForFunction(() => document.querySelectorAll('.ph:not(.up)').length >= 3, null, { timeout: 30000 });
+  await p.screenshot({ path: shots + '/2_photos.png' });
+  await p.click('#to2'); await p.screenshot({ path: shots + '/3_styles.png' });
+  await p.click('#make3');
+  await p.fill('#t_dish', 'Marmita Executiva'); await p.fill('#t_price', '25,90');
+  await p.click('#durSeg button:first-child');
+  await p.screenshot({ path: shots + '/4_settings.png', fullPage: true });
+  await p.click('#createBtn');
+  await p.waitForSelector('.job .bar'); await p.waitForTimeout(6000);
+  await p.screenshot({ path: shots + '/5_progress.png' });
+  await p.waitForFunction(() => document.querySelectorAll('.job video').length === 3, null, { timeout: 420000 });
+  await p.screenshot({ path: shots + '/6_done.png', fullPage: true });
+  const ok = await p.evaluate(async () => { const vs = [...document.querySelectorAll('.job video')]; const out = [];
+    for (const v of vs) { v.muted = true; await v.play().catch(() => {}); await new Promise(r => setTimeout(r, 800)); out.push([v.videoWidth, v.videoHeight, Math.round(v.duration), v.currentTime > 0]); } return out; });
+  console.log('VIDEOS', JSON.stringify(ok));
+  await p.click('.tabs button[data-go=gallery]'); await p.waitForSelector('.gi');
+  await p.screenshot({ path: shots + '/7_gallery.png', fullPage: true });
+  console.log('ERRS', JSON.stringify(errs));
+  await b.close();
+})();

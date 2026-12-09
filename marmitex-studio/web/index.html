@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d61e1e">
+<title>Miss Marmitex Studio</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <button class="brandbtn" id="goHome" aria-label="Início">
+    <span class="mark" id="markLogo"><b>MISS</b>MARMITEX</span><span class="studio">STUDIO 2.0</span>
+  </button>
+  <nav class="tabs" id="tabs">
+    <button data-go="create">Criar vídeo</button>
+    <button data-go="gallery">Minhas criações</button>
+    <button data-go="brand">Identidade</button>
+  </nav>
+</header>
+
+<main id="app">
+  <!-- HOME -->
+  <section id="v-home" class="view">
+    <div class="hero">
+      <h1>Sua propaganda<br>em poucos minutos.</h1>
+      <p>Envie as fotos reais das marmitas. O Studio monta o comercial com movimento, texto, música e a identidade da marca — as fotos ficam intactas.</p>
+    </div>
+    <div class="cards3">
+      <button class="bigcard c-red" data-go="create"><span class="ico">▶</span><strong>CRIAR VÍDEO</strong><small>Fotos → estilo → baixar</small></button>
+      <button class="bigcard c-yel" data-go="gallery"><span class="ico">▦</span><strong>MINHAS CRIAÇÕES</strong><small>Reproduzir, baixar, reutilizar</small></button>
+      <button class="bigcard c-blk" data-go="brand"><span class="ico">★</span><strong>IDENTIDADE DA MARCA</strong><small>Logotipo, mascote e dados</small></button>
+    </div>
+    <div id="logoWarn" class="notice hidden">Falta o <b>logotipo oficial</b>. Enquanto isso o Studio usa um texto de reserva. <a href="#" data-go="brand">Enviar logotipo →</a></div>
+  </section>
+
+  <!-- CRIAR -->
+  <section id="v-create" class="view hidden">
+    <ol class="steps" id="steps"><li data-s="1">Fotos</li><li data-s="2">Estilo</li><li data-s="3">Ajustes</li><li data-s="4">Criar</li></ol>
+
+    <div class="step" id="s1">
+      <h2>1 · Suas fotos <small id="photoCount">0/10</small></h2>
+      <p class="hint">De 1 a 10 fotos (JPG, PNG ou WEBP). Elas nunca são alteradas — só enquadradas com zoom e movimento.</p>
+      <div class="grid" id="photoGrid"></div>
+      <input type="file" id="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+      <div class="drop" id="drop"><button class="btn big" id="addBtn">+ Adicionar fotos</button><span>ou arraste para cá</span></div>
+      <div class="nav"><span></span><button class="btn red" id="to2" disabled>Escolher estilo →</button></div>
+    </div>
+
+    <div class="step hidden" id="s2">
+      <h2>2 · Escolha o estilo</h2>
+      <div class="styles" id="styleList"></div>
+      <button class="btn three" id="make3">✦ CRIAR 3 VERSÕES <small>Gourmet + Oferta + Reels, com as mesmas fotos</small></button>
+      <div class="nav"><button class="btn ghost" data-back="1">← Fotos</button><button class="btn red" id="to3">Ajustes →</button></div>
+    </div>
+
+    <div class="step hidden" id="s3">
+      <h2>3 · Textos e formato</h2>
+      <label class="lbl">Chamada principal</label>
+      <div class="chips" id="chips"></div>
+      <input id="t_headline" maxlength="70" placeholder="Escreva sua chamada">
+      <div class="two">
+        <div><label class="lbl">Nome do prato <i>(opcional)</i></label><input id="t_dish" maxlength="40" placeholder="Ex.: Marmita executiva"></div>
+        <div><label class="lbl">Preço <i>(opcional)</i></label><input id="t_price" maxlength="14" inputmode="decimal" placeholder="Ex.: 25,90"></div>
+      </div>
+      <div class="two">
+        <div><label class="lbl">Promoção <i>(opcional)</i></label><input id="t_promo" maxlength="24" placeholder="Ex.: Combo do dia"></div>
+        <div><label class="lbl">Texto extra <i>(opcional)</i></label><input id="t_custom" maxlength="70" placeholder="Sua frase"></div>
+      </div>
+      <p class="hint">Só aparece o que você escrever: o Studio nunca inventa preço, ingrediente ou promoção.</p>
+      <label class="lbl">Formato</label>
+      <div class="seg" id="fmtSeg"></div>
+      <label class="lbl">Duração</label>
+      <div class="seg" id="durSeg"></div>
+      <label class="lbl">Música <i>(trilhas originais, livres para uso comercial)</i></label>
+      <div class="musicrow">
+        <select id="musicSel"></select>
+        <button class="btn ghost sm" id="playMusic">▶ Ouvir</button>
+      </div>
+      <div class="musicrow">
+        <label class="chk"><input type="checkbox" id="mute"> Sem música</label>
+        <input type="range" id="vol" min="0" max="100" value="80"><span id="volv">80%</span>
+      </div>
+      <audio id="aud" preload="none"></audio>
+      <div class="nav"><button class="btn ghost" data-back="2">← Estilo</button><button class="btn red big" id="createBtn">CRIAR VÍDEO</button></div>
+    </div>
+
+    <div class="step hidden" id="s4">
+      <h2 id="s4title">Criando seu vídeo…</h2>
+      <div id="jobs"></div>
+      <div class="nav"><button class="btn ghost" id="newBtn">Criar outro</button><button class="btn" data-go="gallery">Minhas criações</button></div>
+    </div>
+  </section>
+
+  <!-- GALERIA -->
+  <section id="v-gallery" class="view hidden">
+    <h2>Minhas criações</h2>
+    <div class="store" id="store"></div>
+    <div class="gal" id="gal"></div>
+  </section>
+
+  <!-- MARCA -->
+  <section id="v-brand" class="view hidden">
+    <h2>Identidade da marca</h2>
+    <div class="brandbox">
+      <div class="logoslot"><img id="logoImg" alt="Logotipo" class="hidden"><div id="logoFallback" class="mark big"><b>MISS</b>MARMITEX</div></div>
+      <div class="brandbtns">
+        <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp" hidden>
+        <button class="btn red" id="logoUp">Enviar logotipo oficial</button>
+        <button class="btn ghost sm hidden" id="logoDel">Remover</button>
+      </div>
+      <p class="hint">O logotipo é usado exatamente como enviado (só redimensionado). PNG com fundo transparente fica melhor.</p>
+    </div>
+    <div class="brandbox">
+      <div class="logoslot small"><img id="masImg" alt="Mascote" class="hidden"><span id="masFallback" class="hint">Mascote não enviada</span></div>
+      <div class="brandbtns">
+        <input type="file" id="masFile" accept="image/png,image/jpeg,image/webp" hidden>
+        <button class="btn" id="masUp">Enviar mascote</button>
+        <button class="btn ghost sm hidden" id="masDel">Remover</button>
+      </div>
+    </div>
+    <div class="info" id="info"></div>
+    <div class="palette"><i style="background:#FFC400"></i><i style="background:#D61E1E"></i><i style="background:#101010"></i><i style="background:#fff;border:1px solid #ddd"></i></div>
+  </section>
+</main>
+
+<div class="modal hidden" id="modal"><div class="mbox"><button class="x" id="mx">×</button><video id="mv" controls playsinline></video><div class="mbtns" id="mb"></div></div></div>
+<div class="toast hidden" id="toast"></div>
+<script src="/app.js"></script>
+</body>
+</html>
