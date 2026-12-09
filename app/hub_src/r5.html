@@ -1,0 +1,75 @@
+<div id="r5">
+  <div class="r5grid">
+    <div class="r5col">
+      <div class="r5card">
+        <h3>Tema do Reels</h3>
+        <div class="r5row1">
+          <input type="text" id="r5_tema" placeholder="ex.: como criar um site com IA para uma loja">
+          <button class="r5btn" id="r5_ia" type="button">Escrever com IA</button>
+        </div>
+        <p class="r5hint" id="r5_iamsg">A IA escreve as 5 cenas e a legenda no padrão da escola. Você revisa e ajusta antes de gravar.</p>
+      </div>
+
+      <div class="r5card">
+        <h3>Cena 1 · Gancho (pergunta com a dor)</h3>
+        <label for="r5_c1r">Rótulo</label><input type="text" id="r5_c1r" value="DONO DE LOJA">
+        <label for="r5_c1t">Pergunta</label><input type="text" id="r5_c1t" value="Seu cliente procura sua loja e *não acha nada?*">
+        <label for="r5_c1a">Apoio</label><input type="text" id="r5_c1a" value="Dá para resolver isso com IA">
+      </div>
+      <div class="r5card">
+        <h3>Cena 2 · O erro</h3>
+        <label for="r5_c2r">Rótulo</label><input type="text" id="r5_c2r" value="O ERRO">
+        <label for="r5_c2t">Erro (frase curta)</label><input type="text" id="r5_c2t" value="Achar que site é *caro e demorado*">
+        <label for="r5_c2a">Apoio</label><input type="text" id="r5_c2a" value="Por isso muita loja fica só no Instagram">
+      </div>
+      <div class="r5card">
+        <h3>Cena 3 · Por que trava</h3>
+        <label for="r5_c3r">Rótulo</label><input type="text" id="r5_c3r" value="POR QUE ISSO TRAVA">
+        <label for="r5_c3t">Frase principal</label><input type="text" id="r5_c3t" value="Sem site, o cliente fica na dúvida">
+        <label for="r5_c3a">Explicação simples</label><input type="text" id="r5_c3a" value="Ele não acha produtos, horário e contato. E compra de quem aparece primeiro.">
+      </div>
+      <div class="r5card">
+        <h3>Cena 4 · Solução em 3 passos</h3>
+        <label for="r5_c4r">Rótulo</label><input type="text" id="r5_c4r" value="FAÇA HOJE">
+        <label for="r5_c4t">Título</label><input type="text" id="r5_c4t" value="Crie o site da sua loja com IA">
+        <label for="r5_p1">Passo 1</label><input type="text" id="r5_p1" value="Descreva sua loja: o que vende e para quem">
+        <label for="r5_p2">Passo 2</label><input type="text" id="r5_p2" value="Peça para a IA montar a página e use fotos reais">
+        <label for="r5_p3">Passo 3</label><input type="text" id="r5_p3" value="Coloque um botão que abre seu WhatsApp">
+      </div>
+      <div class="r5card">
+        <h3>Cena 5 · Fechamento (fixo)</h3>
+        <p class="r5fixo">Na The Office você aprende isso na prática · Meta Ads + Sites com IA · Escola presencial • Inauguração em 2027 · <b>Comenta EU QUERO</b></p>
+        <p class="r5hint"><code>*palavra*</code> nos títulos fica em verde neon. Não use emoji dentro do vídeo.</p>
+      </div>
+
+      <div class="r5card">
+        <h3>Legenda <span id="r5_cnt">0/2200</span></h3>
+        <textarea id="r5_leg"></textarea>
+        <div class="r5acts">
+          <button class="r5btn ghost" id="r5_legbase" type="button">Montar legenda pelas cenas</button>
+          <button class="r5btn ghost" id="r5_copy" type="button">Copiar legenda</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="r5stage">
+      <div class="r5phone"><canvas id="r5_cv" width="1080" height="1920" aria-label="Prévia do Reels 5 cenas"></canvas><div class="r5rec" id="r5_rec" hidden>● GRAVANDO</div></div>
+      <div class="r5ctl">
+        <button class="r5icon" id="r5_play" type="button" aria-label="Pausar">❚❚</button>
+        <input type="range" id="r5_seek" min="0" max="17" step="0.01" value="0" aria-label="Posição na prévia">
+        <span id="r5_time">0.0 / 17s</span>
+      </div>
+      <div class="r5acts center">
+        <button class="r5btn" id="r5_gen" type="button">Gravar vídeo (17 s)</button>
+        <button class="r5btn ghost" id="r5_pngs" type="button">Baixar imagens das cenas</button>
+      </div>
+      <div class="r5bar" id="r5_bar" hidden><i></i></div>
+      <p class="r5hint center" id="r5_msg">A gravação leva 17 s. Deixe esta aba aberta e visível.</p>
+      <div class="r5card r5res" id="r5_res" hidden>
+        <video id="r5_video" controls playsinline></video>
+        <div class="r5acts center"><button class="r5btn" id="r5_dl" type="button">Baixar MP4</button></div>
+        <p class="r5hint center" id="r5_dlmsg"></p>
+      </div>
+    </div>
+  </div>
+</div>
