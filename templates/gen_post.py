@@ -279,31 +279,37 @@ def cena(fmtk, txt, tag, size, story_cta=None, **kw):
     if story_cta: body += f"<div class='cta'>{story_cta}</div>"
     return page(w, h, "#060706", "#FFFFFF", "#D4FF1F", body)
 
-def foto(fmtk, txt, tag, size, story_cta=None, foto_path=None, **kw):
+def foto(fmtk, txt, tag, size, story_cta=None, foto_path=None, foto_pos="center", **kw):
     w, h = fmtk
     body = ""
     if foto_path:
         body += (f"<img src='file://{os.path.abspath(foto_path)}' style='position:absolute;inset:0;"
-                 f"width:100%;height:100%;object-fit:cover'>")
+                 f"width:100%;height:100%;object-fit:cover;object-position:{foto_pos};filter:saturate(1.05)'>")
     else:
         body += "<div style='position:absolute;inset:0;background:#1a1a1a'></div>"
-    # gradiente escuro de baixo pra cima, pra garantir legibilidade do texto
+    # véu lime bem sutil por cima pra integrar a identidade visual na foto (sem parecer filtro pesado)
+    body += "<div style='position:absolute;inset:0;background:rgba(212,255,31,.06);mix-blend-mode:overlay'></div>"
+    # gradiente escuro de cima (legibilidade da tag) e de baixo pra cima (legibilidade do texto)
     body += ("<div style='position:absolute;inset:0;background:"
-             "linear-gradient(180deg, rgba(6,7,6,0) 35%, rgba(6,7,6,.55) 62%, rgba(6,7,6,.96) 100%)'></div>")
+             "linear-gradient(180deg, rgba(6,7,6,.55) 0%, rgba(6,7,6,0) 22%, rgba(6,7,6,0) 35%, "
+             "rgba(6,7,6,.55) 62%, rgba(6,7,6,.96) 100%)'></div>")
+    # barra lime fina no topo — selo de marca rápido de reconhecer na miniatura
+    body += "<div style='position:absolute;left:0;right:0;top:0;height:8px;background:#D4FF1F'></div>"
     body += f"<div class='tag'>{tag}</div>" if tag else ""
     body += f"<div class='h' style='font-size:{size}px;bottom:{170 if w == h else SAFE['txt_bot']}px'>{fmt(txt)}</div>"
     body += MARK
     if story_cta: body += f"<div class='cta'>{story_cta}</div>"
     return page(w, h, "#060706", "#FFFFFF", "#D4FF1F", body)
 
-def comparacao(fmtk, txt, tag, size, story_cta=None, foto_antes=None, foto_depois=None, **kw):
+def comparacao(fmtk, txt, tag, size, story_cta=None, foto_antes=None, foto_depois=None,
+               foto_pos_antes="center", foto_pos_depois="center", **kw):
     w, h = fmtk
     sq = w == h
     vertical = sq  # quadrado: divide lado a lado (esquerda/direita); story: divide em cima/embaixo
-    def half(path, label, dim_style, pos_style, label_pos):
+    def half(path, label, dim_style, pos_style, label_pos, obj_pos):
         img = (f"<img src='file://{os.path.abspath(path)}' style='position:absolute;{pos_style};"
                f"width:{'50%' if vertical else '100%'};height:{'100%' if vertical else '50%'};"
-               f"object-fit:cover;{dim_style}'>") if path else (
+               f"object-fit:cover;object-position:{obj_pos};{dim_style}'>") if path else (
                f"<div style='position:absolute;{pos_style};width:{'50%' if vertical else '100%'};"
                f"height:{'100%' if vertical else '50%'};background:#1a1a1a'></div>")
         return (img + f"<div style='position:absolute;{label_pos}"
@@ -311,13 +317,13 @@ def comparacao(fmtk, txt, tag, size, story_cta=None, foto_antes=None, foto_depoi
                  f"background:rgba(6,7,6,.55);padding:8px 18px;border-radius:30px'>{label}</div>")
     body = ""
     if vertical:
-        body += half(foto_antes, "ANTES", "filter:grayscale(1) brightness(.55)", "left:0;top:0", "top:36px;left:36px;")
-        body += half(foto_depois, "DEPOIS", "", "right:0;top:0", "top:36px;right:36px;")
+        body += half(foto_antes, "ANTES", "filter:grayscale(1) brightness(.55)", "left:0;top:0", "top:36px;left:36px;", foto_pos_antes)
+        body += half(foto_depois, "DEPOIS", "", "right:0;top:0", "top:36px;right:36px;", foto_pos_depois)
         body += ("<div style='position:absolute;left:50%;top:0;bottom:0;width:4px;"
                  "background:#D4FF1F;transform:translateX(-2px)'></div>")
     else:
-        body += half(foto_antes, "ANTES", "filter:grayscale(1) brightness(.55)", "left:0;top:0", "top:36px;left:36px;")
-        body += half(foto_depois, "DEPOIS", "", "left:0;bottom:0", "bottom:36px;left:36px;")
+        body += half(foto_antes, "ANTES", "filter:grayscale(1) brightness(.55)", "left:0;top:0", "top:36px;left:36px;", foto_pos_antes)
+        body += half(foto_depois, "DEPOIS", "", "left:0;bottom:0", "bottom:36px;left:36px;", foto_pos_depois)
         body += ("<div style='position:absolute;left:0;right:0;top:50%;height:4px;"
                  "background:#D4FF1F;transform:translateY(-2px)'></div>")
     body += (f"<div class='tag' style='left:50%;transform:translateX(-50%);"
@@ -398,6 +404,9 @@ if __name__ == "__main__" and len(sys.argv) > 1:
     ap.add_argument("--foto")
     ap.add_argument("--foto-antes")
     ap.add_argument("--foto-depois")
+    ap.add_argument("--foto-pos", default="center", help="object-position do CSS, ex.: 'center 30%%'")
+    ap.add_argument("--foto-pos-antes", default="center")
+    ap.add_argument("--foto-pos-depois", default="center")
     a = ap.parse_args()
     if a.carousel:
         if not (2 <= len(a.slide) <= 4):
@@ -416,8 +425,9 @@ if __name__ == "__main__" and len(sys.argv) > 1:
     fs, ss = DEFAULT_SIZES[a.layout]
     extra = {}
     if a.layout == "offi": extra = dict(pose=a.pose)
-    elif a.layout == "foto": extra = dict(foto_path=a.foto)
-    elif a.layout == "comparacao": extra = dict(foto_antes=a.foto_antes, foto_depois=a.foto_depois)
+    elif a.layout == "foto": extra = dict(foto_path=a.foto, foto_pos=a.foto_pos)
+    elif a.layout == "comparacao": extra = dict(foto_antes=a.foto_antes, foto_depois=a.foto_depois,
+                                                 foto_pos_antes=a.foto_pos_antes, foto_pos_depois=a.foto_pos_depois)
     render([("post", a.layout, a.texto, a.tag, a.feed_size or fs, a.story_size or ss, extra)],
            a.out, "simple", a.tiktok)
     print("ok:", a.out)
