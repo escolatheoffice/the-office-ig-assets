@@ -200,6 +200,85 @@ def mockup(fmtk, txt, tag, size, story_cta=None, **kw):
     if story_cta: body += f"<div class='cta'>{story_cta}</div>"
     return page(w, h, "#060706", "#FFFFFF", "#D4FF1F", body)
 
+def _hair_cap(cx, cy, r, hair):
+    # meia-lua simples por cima da cabeça (cabelo), evita path complicado que podia sumir
+    return f"<path d='M {cx-r} {cy} A {r} {r} 0 0 1 {cx+r} {cy} Z' fill='{hair}'/>"
+
+def _seated_person(cx, desk_y, skin, hair, shirt):
+    head_cy = desk_y - 150
+    return ("".join([
+        f"<rect x='{cx-45}' y='{desk_y-120}' width='90' height='130' rx='26' fill='{shirt}'/>",
+        f"<circle cx='{cx}' cy='{head_cy}' r='34' fill='{skin}'/>",
+        _hair_cap(cx, head_cy - 2, 35, hair),
+    ]))
+
+def _laptop(cx, desk_y):
+    return ("".join([
+        f"<rect x='{cx-36}' y='{desk_y-6}' width='72' height='8' rx='2' fill='#111'/>",
+        f"<rect x='{cx-30}' y='{desk_y-46}' width='60' height='42' rx='4' fill='#0c0c0c' stroke='#2a2a2a' stroke-width='2'/>",
+        f"<rect x='{cx-24}' y='{desk_y-40}' width='48' height='30' fill='#D4FF1F' opacity='.85'/>",
+    ]))
+
+def _standing_person(cx, ground_y, skin, hair, shirt):
+    # braço esquerdo erguido apontando pro quadro (que fica à esquerda do instrutor)
+    legs_top = ground_y - 170
+    torso_top = legs_top - 150
+    head_cy = torso_top - 36
+    shoulder_x, shoulder_y = cx - 44, torso_top + 16
+    return ("".join([
+        f"<rect x='{cx-26}' y='{legs_top}' width='22' height='170' rx='10' fill='#1c1c1c'/>",
+        f"<rect x='{cx+4}' y='{legs_top}' width='22' height='170' rx='10' fill='#1c1c1c'/>",
+        f"<rect x='{cx+44}' y='{torso_top+30}' width='20' height='100' rx='10' fill='{shirt}'/>",
+        f"<rect x='{cx-55}' y='{torso_top}' width='110' height='160' rx='28' fill='{shirt}'/>",
+        f"<path d='M {cx-16} {torso_top} l 16 22 l 16 -22 z' fill='#000' opacity='.22'/>",
+        f"<circle cx='{cx-5}' cy='{torso_top+44}' r='4' fill='#000' opacity='.3'/>",
+        f"<circle cx='{cx-5}' cy='{torso_top+62}' r='4' fill='#000' opacity='.3'/>",
+        f"<g transform='rotate(35 {shoulder_x} {shoulder_y})'>"
+        f"<rect x='{shoulder_x-10}' y='{shoulder_y}' width='20' height='92' rx='10' fill='{shirt}'/></g>",
+        f"<circle cx='{cx}' cy='{head_cy}' r='36' fill='{skin}'/>",
+        _hair_cap(cx, head_cy - 2, 37, hair),
+    ]))
+
+def _whiteboard(x, y):
+    return ("".join([
+        f"<rect x='{x}' y='{y}' width='210' height='150' rx='10' fill='#141414' stroke='#2a2a2a' stroke-width='3'/>",
+        f"<polyline points='{x+22},{y+118} {x+72},{y+76} {x+112},{y+96} {x+186},{y+24}' fill='none' "
+        f"stroke='#D4FF1F' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/>",
+    ]))
+
+def _classroom_svg(x, y, w, h):
+    vw, vh = 1000, 560
+    ground_y, desk_y = 470, 410
+    parts = [f"<rect x='0' y='{ground_y}' width='{vw}' height='{vh-ground_y}' fill='#101010'/>",
+             f"<rect x='80' y='{desk_y}' width='560' height='34' rx='10' fill='#1c1c1c'/>"]
+    students = [(190, "#caa37a", "#1a1208", "#3a3a3a"), (350, "#8a5a3b", "#241a12", "#2e2e2e"),
+                (510, "#e8c39e", "#4a3420", "#333333")]
+    for cx, skin, hair, shirt in students:
+        parts.append(_seated_person(cx, desk_y, skin, hair, shirt))
+        parts.append(_laptop(cx, desk_y))
+    parts.append(_whiteboard(660, 120))
+    parts.append(_standing_person(850, ground_y, "#caa37a", "#241a12", "#D4FF1F"))
+    svg = (f"<svg viewBox='0 0 {vw} {vh}' width='{w}' height='{h}' "
+           f"style='position:absolute;left:{x}px;top:{y}px' xmlns='http://www.w3.org/2000/svg'>"
+           + "".join(parts) + "</svg>")
+    return svg
+
+def cena(fmtk, txt, tag, size, story_cta=None, **kw):
+    """Ilustração vetorial (não é foto real) de sala de aula: alunos + instrutor de polo lime."""
+    w, h = fmtk
+    sq = w == h
+    body = _grid_glow()
+    scene_w = w - (120 if sq else 100)
+    scene_h = int(scene_w * (0.56 if sq else 0.56))
+    scene_x = (w - scene_w) // 2
+    scene_y = 80 if sq else 110
+    body += _classroom_svg(scene_x, scene_y, scene_w, scene_h)
+    body += f"<div class='tag'>{tag}</div>" if tag else ""
+    body += f"<div class='h' style='font-size:{size}px;bottom:{150 if sq else SAFE['txt_bot']}px'>{fmt(txt)}</div>"
+    body += MARK
+    if story_cta: body += f"<div class='cta'>{story_cta}</div>"
+    return page(w, h, "#060706", "#FFFFFF", "#D4FF1F", body)
+
 def foto(fmtk, txt, tag, size, story_cta=None, foto_path=None, **kw):
     w, h = fmtk
     body = ""
@@ -250,7 +329,7 @@ def comparacao(fmtk, txt, tag, size, story_cta=None, foto_antes=None, foto_depoi
 
 LAYOUTS = dict(frase=frase, bloco=bloco, offi=offi, turma=turma,
                grade=grade, numero=numero, aspas=aspas, mockup=mockup,
-               foto=foto, comparacao=comparacao)
+               foto=foto, comparacao=comparacao, cena=cena)
 FEED, STORY = (1080, 1080), (1080, 1920)
 
 def render(jobs, out_dir=None, names=None, tiktok=False):
@@ -302,7 +381,7 @@ def carousel(out_dir, texts, tag):
 
 DEFAULT_SIZES = dict(frase=(128, 150), bloco=(128, 150), offi=(100, 128), turma=(118, 150),
                       grade=(128, 150), numero=(300, 340), aspas=(120, 144), mockup=(84, 100),
-                      foto=(100, 118), comparacao=(56, 64))
+                      foto=(100, 118), comparacao=(56, 64), cena=(84, 96))
 
 if __name__ == "__main__" and len(sys.argv) > 1:
     ap = argparse.ArgumentParser()
