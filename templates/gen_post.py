@@ -11,6 +11,11 @@ Layouts novos (variam a estrutura, não só a cor, pra quebrar a monotonia do gr
            (--texto "NÚMERO|explicação curta")
   aspas  — aspas decorativas gigantes atrás da frase (prova social, sem inventar nome)
   mockup — moldura de navegador com wireframe genérico ao lado da frase (sites/anúncio)
+Layouts com FOTO REAL (precisam de arquivo de imagem local, não geram sozinhos):
+  foto        — foto cheia (sala de aula, aluno estudando) + gradiente + frase por cima
+                (--foto caminho/da/imagem.jpg)
+  comparacao  — duas fotos lado a lado, "antes" (dessaturada) vs "depois" (viva)
+                (--foto-antes caminho1.jpg --foto-depois caminho2.jpg)
 Regras: frase com no máx. ~8 palavras; *palavra* = destaque; | = quebra de linha.
 Uso:
   python3 templates/gen_post.py --layout frase --texto "Anúncio bonito|não é anúncio|que *vende.*" \
@@ -195,8 +200,57 @@ def mockup(fmtk, txt, tag, size, story_cta=None, **kw):
     if story_cta: body += f"<div class='cta'>{story_cta}</div>"
     return page(w, h, "#060706", "#FFFFFF", "#D4FF1F", body)
 
+def foto(fmtk, txt, tag, size, story_cta=None, foto_path=None, **kw):
+    w, h = fmtk
+    body = ""
+    if foto_path:
+        body += (f"<img src='file://{os.path.abspath(foto_path)}' style='position:absolute;inset:0;"
+                 f"width:100%;height:100%;object-fit:cover'>")
+    else:
+        body += "<div style='position:absolute;inset:0;background:#1a1a1a'></div>"
+    # gradiente escuro de baixo pra cima, pra garantir legibilidade do texto
+    body += ("<div style='position:absolute;inset:0;background:"
+             "linear-gradient(180deg, rgba(6,7,6,0) 35%, rgba(6,7,6,.55) 62%, rgba(6,7,6,.96) 100%)'></div>")
+    body += f"<div class='tag'>{tag}</div>" if tag else ""
+    body += f"<div class='h' style='font-size:{size}px;bottom:{170 if w == h else SAFE['txt_bot']}px'>{fmt(txt)}</div>"
+    body += MARK
+    if story_cta: body += f"<div class='cta'>{story_cta}</div>"
+    return page(w, h, "#060706", "#FFFFFF", "#D4FF1F", body)
+
+def comparacao(fmtk, txt, tag, size, story_cta=None, foto_antes=None, foto_depois=None, **kw):
+    w, h = fmtk
+    sq = w == h
+    vertical = sq  # quadrado: divide lado a lado (esquerda/direita); story: divide em cima/embaixo
+    def half(path, label, dim_style, pos_style, label_pos):
+        img = (f"<img src='file://{os.path.abspath(path)}' style='position:absolute;{pos_style};"
+               f"width:{'50%' if vertical else '100%'};height:{'100%' if vertical else '50%'};"
+               f"object-fit:cover;{dim_style}'>") if path else (
+               f"<div style='position:absolute;{pos_style};width:{'50%' if vertical else '100%'};"
+               f"height:{'100%' if vertical else '50%'};background:#1a1a1a'></div>")
+        return (img + f"<div style='position:absolute;{label_pos}"
+                 f"font-weight:900;font-size:30px;letter-spacing:2px;color:#fff;"
+                 f"background:rgba(6,7,6,.55);padding:8px 18px;border-radius:30px'>{label}</div>")
+    body = ""
+    if vertical:
+        body += half(foto_antes, "ANTES", "filter:grayscale(1) brightness(.55)", "left:0;top:0", "top:36px;left:36px;")
+        body += half(foto_depois, "DEPOIS", "", "right:0;top:0", "top:36px;right:36px;")
+        body += ("<div style='position:absolute;left:50%;top:0;bottom:0;width:4px;"
+                 "background:#D4FF1F;transform:translateX(-2px)'></div>")
+    else:
+        body += half(foto_antes, "ANTES", "filter:grayscale(1) brightness(.55)", "left:0;top:0", "top:36px;left:36px;")
+        body += half(foto_depois, "DEPOIS", "", "left:0;bottom:0", "bottom:36px;left:36px;")
+        body += ("<div style='position:absolute;left:0;right:0;top:50%;height:4px;"
+                 "background:#D4FF1F;transform:translateY(-2px)'></div>")
+    body += (f"<div class='tag' style='left:50%;transform:translateX(-50%);"
+             f"top:{36 if vertical else 100}px'>{tag}</div>") if tag else ""
+    body += (f"<div class='h' style='font-size:{size}px;left:{40 if sq else 96}px;right:{40 if sq else SAFE['padr']}px;"
+             f"bottom:{40 if sq else 220}px;text-align:center;text-shadow:0 2px 20px rgba(0,0,0,.6)'>{fmt(txt)}</div>")
+    if story_cta: body += f"<div class='cta' style='bottom:40px'>{story_cta}</div>"
+    return page(w, h, "#060706", "#FFFFFF", "#D4FF1F", body)
+
 LAYOUTS = dict(frase=frase, bloco=bloco, offi=offi, turma=turma,
-               grade=grade, numero=numero, aspas=aspas, mockup=mockup)
+               grade=grade, numero=numero, aspas=aspas, mockup=mockup,
+               foto=foto, comparacao=comparacao)
 FEED, STORY = (1080, 1080), (1080, 1920)
 
 def render(jobs, out_dir=None, names=None, tiktok=False):
@@ -247,7 +301,8 @@ def carousel(out_dir, texts, tag):
         b.close()
 
 DEFAULT_SIZES = dict(frase=(128, 150), bloco=(128, 150), offi=(100, 128), turma=(118, 150),
-                      grade=(128, 150), numero=(300, 340), aspas=(120, 144), mockup=(84, 100))
+                      grade=(128, 150), numero=(300, 340), aspas=(120, 144), mockup=(84, 100),
+                      foto=(100, 118), comparacao=(56, 64))
 
 if __name__ == "__main__" and len(sys.argv) > 1:
     ap = argparse.ArgumentParser()
@@ -261,6 +316,9 @@ if __name__ == "__main__" and len(sys.argv) > 1:
     ap.add_argument("--pose", default="default", choices=list(OFFI_FILTERS))
     ap.add_argument("--carousel", action="store_true")
     ap.add_argument("--slide", action="append", default=[])
+    ap.add_argument("--foto")
+    ap.add_argument("--foto-antes")
+    ap.add_argument("--foto-depois")
     a = ap.parse_args()
     if a.carousel:
         if not (2 <= len(a.slide) <= 4):
@@ -270,10 +328,17 @@ if __name__ == "__main__" and len(sys.argv) > 1:
         sys.exit()
     if not a.layout or not a.texto:
         sys.exit("--layout e --texto são obrigatórios (ou use --carousel)")
+    if a.layout == "foto" and not a.foto:
+        sys.exit("--layout foto precisa de --foto <caminho da imagem>")
+    if a.layout == "comparacao" and not (a.foto_antes and a.foto_depois):
+        sys.exit("--layout comparacao precisa de --foto-antes e --foto-depois")
     if a.tiktok:
         SAFE.update(SAFE_TIKTOK)
     fs, ss = DEFAULT_SIZES[a.layout]
-    extra = dict(pose=a.pose) if a.layout == "offi" else {}
+    extra = {}
+    if a.layout == "offi": extra = dict(pose=a.pose)
+    elif a.layout == "foto": extra = dict(foto_path=a.foto)
+    elif a.layout == "comparacao": extra = dict(foto_antes=a.foto_antes, foto_depois=a.foto_depois)
     render([("post", a.layout, a.texto, a.tag, a.feed_size or fs, a.story_size or ss, extra)],
            a.out, "simple", a.tiktok)
     print("ok:", a.out)
