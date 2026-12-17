@@ -1,0 +1,97 @@
+<div id="r6">
+  <div class="r6head">
+    <div>
+      <p class="r6eyebrow">Reels 5 cenas</p>
+      <h2>Criar Reels</h2>
+      <p class="r6sub">Escolha um roteiro, confira a prévia e baixe. Tudo pronto para postar em menos de um minuto.</p>
+    </div>
+    <ol class="r6steps" aria-label="Etapas">
+      <li><b>1</b> Roteiro</li><li><b>2</b> Fotos</li><li><b>3</b> Baixar e copiar</li>
+    </ol>
+  </div>
+
+  <div class="r6grid">
+    <div class="r6col">
+      <section class="r6card">
+        <header><span class="r6n">1</span><h3>Roteiro</h3></header>
+        <div class="r6seg" role="tablist" aria-label="Origem do roteiro">
+          <button type="button" role="tab" data-m="prontos" class="on" aria-selected="true">Roteiros prontos</button>
+          <button type="button" role="tab" data-m="ia" aria-selected="false">Escrever com IA</button>
+        </div>
+        <div id="r6_prontos">
+          <div class="r6chips" id="r6_lista"></div>
+          <div class="r6chips" id="r6_meus"></div>
+          <button class="r6btn ghost sm" id="r6_aleatorio" type="button">Sortear um roteiro</button>
+        </div>
+        <div id="r6_iabox" hidden>
+          <div class="r6row">
+            <input type="text" id="r6_tema" placeholder="Tema. Ex.: como atrair clientes para uma loja de roupa" aria-label="Tema do Reels">
+            <button class="r6btn" id="r6_ia" type="button">Escrever</button>
+          </div>
+          <p class="r6hint" id="r6_iamsg">A IA escreve as 4 primeiras cenas e a legenda no padrão da escola. A cena 5 é sempre o fechamento da The Office.</p>
+        </div>
+
+        <details class="r6edit" id="r6_edit">
+          <summary>Ver e editar os textos das cenas</summary>
+          <div class="r6scene"><p>Cena 1 · Gancho (pergunta)</p>
+            <input type="text" id="r6_c1r" aria-label="Rótulo da cena 1"><input type="text" id="r6_c1t" aria-label="Pergunta da cena 1"><input type="text" id="r6_c1a" aria-label="Apoio da cena 1"></div>
+          <div class="r6scene"><p>Cena 2 · O erro</p>
+            <input type="text" id="r6_c2r" aria-label="Rótulo da cena 2"><input type="text" id="r6_c2t" aria-label="Erro da cena 2"><input type="text" id="r6_c2a" aria-label="Apoio da cena 2"></div>
+          <div class="r6scene"><p>Cena 3 · Por que trava</p>
+            <input type="text" id="r6_c3r" aria-label="Rótulo da cena 3"><input type="text" id="r6_c3t" aria-label="Frase da cena 3"><input type="text" id="r6_c3a" aria-label="Explicação da cena 3"></div>
+          <div class="r6scene"><p>Cena 4 · Solução em 3 passos</p>
+            <input type="text" id="r6_c4r" aria-label="Rótulo da cena 4"><input type="text" id="r6_c4t" aria-label="Título da cena 4">
+            <input type="text" id="r6_p1" aria-label="Passo 1"><input type="text" id="r6_p2" aria-label="Passo 2"><input type="text" id="r6_p3" aria-label="Passo 3"></div>
+          <div class="r6scene"><p>Cena 5 · Fechamento (fixo)</p>
+            <span class="r6fixo">Na The Office você aprende isso na prática · Meta Ads + Sites com IA · Escola presencial • Inauguração em 2027 · Comenta EU QUERO</span></div>
+          <p class="r6hint"><code>*palavra*</code> fica em verde neon. Não use emoji dentro do vídeo.</p>
+          <div class="r6row"><button class="r6btn ghost sm" id="r6_salvar" type="button">Salvar como roteiro meu</button><span class="r6hint" id="r6_salvomsg"></span></div>
+        </details>
+      </section>
+
+      <section class="r6card">
+        <header><span class="r6n">2</span><h3>Fotos</h3>
+          <label class="r6switch"><input type="checkbox" id="r6_fotos" checked><span aria-hidden="true"></span>Usar fotos</label></header>
+        <div class="r6thumbs" id="r6_thumbs"></div>
+        <div class="r6row"><button class="r6btn ghost sm" id="r6_trocar" type="button">Sortear outras fotos</button>
+          <span class="r6hint">Toque numa foto para trocar só ela.</span></div>
+      </section>
+
+      <section class="r6card">
+        <header><span class="r6n">3</span><h3>Baixar e copiar</h3></header>
+        <div class="r6row">
+          <button class="r6btn big" id="r6_gen" type="button">Gravar vídeo (17 s)</button>
+          <button class="r6btn ghost" id="r6_pngs" type="button">Imagens das cenas (.zip)</button>
+        </div>
+        <div class="r6bar" id="r6_bar" hidden><i></i></div>
+        <p class="r6hint" id="r6_msg">A gravação leva 17 s. Deixe esta aba aberta e visível.</p>
+        <div class="r6res" id="r6_res" hidden>
+          <video id="r6_video" controls playsinline></video>
+          <div><button class="r6btn" id="r6_dl" type="button">Baixar MP4</button><p class="r6hint" id="r6_dlmsg"></p></div>
+        </div>
+
+        <label class="r6lbl" for="r6_leg">Legenda <span id="r6_cnt">0/2200</span></label>
+        <textarea id="r6_leg"></textarea>
+        <label class="r6lbl" for="r6_tags">Hashtags</label>
+        <input type="text" id="r6_tags">
+        <div class="r6copy">
+          <button class="r6btn" type="button" data-r6copy="tudo">Copiar tudo</button>
+          <button class="r6btn ghost" type="button" data-r6copy="leg">Copiar legenda</button>
+          <button class="r6btn ghost" type="button" data-r6copy="tags">Copiar hashtags</button>
+          <button class="r6btn ghost" type="button" data-r6copy="cenas">Copiar textos das cenas</button>
+        </div>
+        <p class="r6hint">"Copiar tudo" leva a legenda com as hashtags, pronta para colar no Instagram.</p>
+      </section>
+    </div>
+
+    <aside class="r6stage" aria-label="Prévia">
+      <div class="r6phone"><canvas id="r6_cv" width="1080" height="1920" aria-label="Prévia do Reels"></canvas><div class="r6rec" id="r6_rec" hidden>● GRAVANDO</div></div>
+      <div class="r6ctl">
+        <button class="r6icon" id="r6_play" type="button" aria-label="Pausar">❚❚</button>
+        <input type="range" id="r6_seek" min="0" max="17" step="0.01" value="0" aria-label="Posição na prévia">
+        <span id="r6_time">0.0 / 17s</span>
+      </div>
+      <div class="r6scenes" id="r6_jump"></div>
+    </aside>
+  </div>
+</div>

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hub The Office — Redes e Anúncios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070807;--card:#111311;--card2:#171a17;--line:#232723;--lime:#c6ff00;--lime-d:#9bc700;--txt:#f2f5ee;--mut:#8d968a;--warn:#ffb020}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:Archivo,system-ui,sans-serif;min-height:100vh;
+background-image:radial-gradient(circle at 85% -10%,rgba(198,255,0,.13),transparent 45%),radial-gradient(circle at -10% 110%,rgba(198,255,0,.07),transparent 40%)}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 16px 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:12px;background:var(--lime);color:#000;display:grid;place-items:center;font-family:'Archivo Black';font-size:20px;box-shadow:0 0 24px rgba(198,255,0,.35)}
+h1{font-family:'Archivo Black';font-size:22px;letter-spacing:.04em;line-height:1}
+.slogan{color:var(--lime);font-size:12px;letter-spacing:.08em;margin-top:5px;font-weight:600}
+.btn{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font:600 13px Archivo;cursor:pointer}
+.btn:hover{border-color:var(--lime)}
+.btn.pri{background:var(--lime);color:#000;border-color:var(--lime)}
+.btn.on{background:var(--lime);color:#000}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px;scrollbar-width:none}
+nav.tabs button{flex:0 0 auto;background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:8px 14px;font:600 13px Archivo;cursor:pointer}
+nav.tabs button.act{background:var(--lime);color:#000;border-color:var(--lime)}
+.search{width:100%;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px 14px;font:15px Archivo;margin-bottom:16px}
+.search:focus,input:focus,textarea:focus,select:focus{outline:none;border-color:var(--lime)}
+h2{font-family:'Archivo Black';font-size:14px;letter-spacing:.12em;color:var(--lime);margin:22px 0 10px;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.card{position:relative;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;text-decoration:none;color:var(--txt);transition:.15s}
+.card:hover{border-color:var(--lime);transform:translateY(-1px);box-shadow:0 6px 22px rgba(198,255,0,.08)}
+.ic{flex:0 0 42px;height:42px;border-radius:11px;display:grid;place-items:center;font-family:'Archivo Black';font-size:15px;color:#fff}
+.ct{min-width:0;flex:1}
+.ct b{display:block;font-size:14.5px;font-weight:800}
+.ct span{display:block;color:var(--mut);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.pend{border-style:dashed}
+.card.pend .ct span{color:var(--warn)}
+.arrow{color:var(--mut);font-size:16px}
+.card:hover .arrow{color:var(--lime)}
+.edit-ctl{display:none;gap:4px}
+body.editing .edit-ctl{display:flex}
+body.editing .arrow{display:none}
+.mini{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:13px}
+.mini:hover{border-color:var(--lime)}
+.addcard{display:none;border:1px dashed var(--lime-d);background:transparent;color:var(--lime);border-radius:14px;padding:13px;font:700 14px Archivo;cursor:pointer;min-height:70px}
+body.editing .addcard{display:block}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.panel h3{font-size:16px;font-weight:800;margin-bottom:4px}
+.panel p.d{color:var(--mut);font-size:13px;margin-bottom:12px}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 5px;font-weight:600}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px 12px;font:14px Archivo}
+textarea{min-height:80px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.row{grid-template-columns:1fr}h1{font-size:19px}}
+.out{margin-top:12px;background:var(--bg);border:1px solid var(--lime-d);border-radius:10px;padding:12px;font:13px ui-monospace,monospace;word-break:break-all;color:var(--lime)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chk{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}
+.chk:last-child{border:0}
+.chk input{width:20px;height:20px;accent-color:var(--lime);flex:0 0 20px}
+.chk.done span{color:var(--mut);text-decoration:line-through}
+.bar{height:8px;background:var(--bg);border-radius:9px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--lime);transition:.3s}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi small{color:var(--mut);font-size:11.5px;font-weight:600}
+.kpi div{font-family:'Archivo Black';font-size:22px;color:var(--lime);margin-top:4px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--lime);color:#000;font-weight:800;padding:11px 18px;border-radius:999px;transition:.25s;z-index:99;font-size:14px;opacity:0}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal.show{display:flex}
+.modal .box{background:var(--card);border:1px solid var(--lime-d);border-radius:16px;padding:18px;width:100%;max-width:440px;max-height:90vh;overflow:auto}
+.hide{display:none!important}
+.note{font-size:12px;color:var(--mut);margin-top:24px;text-align:center;line-height:1.5}
+.sec-tab{display:none}.sec-tab.act{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <div class="logo">TO</div>
+    <div><h1>THE OFFICE · HUB</h1><div class="slogan">ESTRATÉGIA • ANÚNCIOS • SITES COM IA</div></div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn" id="btnEdit">✏️ Editar links</button>
+    <button class="btn" id="btnBackup">⇅ Backup</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-t="atalhos" class="act">Atalhos</button>
+  <button data-t="post">✨ Criar post</button>
+  <button data-t="utm">Gerador UTM</button>
+  <button data-t="whats">Link WhatsApp</button>
+  <button data-t="rotina">Rotina</button>
+  <button data-t="calc">Calculadora de anúncios</button>
+</nav>
+
+<!-- ATALHOS -->
+<section class="sec-tab act" id="t-atalhos">
+  <input class="search" id="q" placeholder="🔎 Buscar atalho (ex.: pixel, google, instagram)">
+  <div id="groups"></div>
+</section>
+
+<!-- POST -->
+<section class="sec-tab" id="t-post">
+  <div class="panel">
+    <h3>Criar post com IA</h3>
+    <p class="d">Digite o assunto. O Claude escreve a dica e a legenda, e as artes de feed (1080×1080) e stories (1080×1920) saem no padrão da escola.</p>
+    <label>Assunto do post</label>
+    <textarea id="p_sub" placeholder="ex.: como escolher o público certo no Gerenciador de Anúncios"></textarea>
+    <div class="row">
+      <div><label>Tipo</label><select id="p_tipo"><option>Dica do Offi</option><option>Chamada para matrícula</option><option>Erro comum</option><option>Mito x Verdade</option><option>Aviso / novidade</option></select></div>
+      <div><label>Imagem do mascote (opcional, PNG)</label><input type="file" id="p_img" accept="image/*"></div>
+    </div>
+    <div class="acts"><button class="btn pri" id="p_go">✨ Gerar post</button><span id="p_st" style="color:var(--mut);font-size:13px;align-self:center"></span></div>
+  </div>
+  <div id="p_res" class="hide">
+    <div class="panel">
+      <div class="row" style="align-items:start">
+        <div><h3>Feed</h3><canvas id="cv_feed" width="1080" height="1080" style="width:100%;border-radius:12px;margin-top:8px"></canvas>
+          <div class="acts"><button class="btn pri" data-dl="feed">⬇ Baixar feed</button></div></div>
+        <div><h3>Stories</h3><canvas id="cv_story" width="1080" height="1920" style="width:100%;max-width:300px;border-radius:12px;margin-top:8px"></canvas>
+          <div class="acts"><button class="btn pri" data-dl="story">⬇ Baixar stories</button></div></div>
+      </div>
+      <p class="d" id="p_dlhint" style="margin-top:10px"></p>
+    </div>
+    <div class="panel">
+      <h3>Textos da arte (pode ajustar)</h3>
+      <label>Título</label><input id="f_tit">
+      <label>Dica</label><textarea id="f_txt"></textarea>
+      <label>Chamada final</label><input id="f_cta">
+      <h2>Legenda</h2>
+      <textarea id="f_leg" style="min-height:150px"></textarea>
+      <div class="acts"><button class="btn pri" data-copy="f_leg">Copiar legenda</button><a class="btn" href="https://business.facebook.com/latest/composer" target="_blank" rel="noopener">Postar no Business Suite ↗</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- UTM -->
+<section class="sec-tab" id="t-utm">
+  <div class="panel">
+    <h3>Gerador de links com UTM</h3>
+    <p class="d">Use nos anúncios e na bio para saber de onde vem cada aluno no Google Analytics.</p>
+    <label>Página de destino</label>
+    <input id="u_url" value="https://theofficeschool.netlify.app">
+    <div class="row">
+      <div><label>Origem (utm_source)</label>
+        <select id="u_src"><option>instagram</option><option>facebook</option><option>google</option><option>whatsapp</option><option>tiktok</option><option>youtube</option><option>panfleto</option></select></div>
+      <div><label>Mídia (utm_medium)</label>
+        <select id="u_med"><option>cpc</option><option>paid_social</option><option>bio</option><option>stories</option><option>organico</option><option>qrcode</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>Campanha (utm_campaign)</label><input id="u_camp" placeholder="ex.: turma-dezembro"></div>
+      <div><label>Conteúdo / criativo (utm_content)</label><input id="u_cont" placeholder="ex.: video-offi-01"></div>
+    </div>
+    <div class="out" id="u_out"></div>
+    <div class="acts"><button class="btn pri" data-copy="u_out">Copiar link</button><a class="btn" id="u_open" href="#" target="_blank" rel="noopener">Testar link ↗</a></div>
+  </div>
+</section>
+
+<!-- WHATS -->
+<section class="sec-tab" id="t-whats">
+  <div class="panel">
+    <h3>Link de WhatsApp com mensagem pronta</h3>
+    <p class="d">Para botões de anúncio, bio e site. O aluno toca e já abre a conversa com o texto preenchido.</p>
+    <label>Número (com DDD)</label>
+    <input id="w_num" value="11915305883" inputmode="numeric">
+    <label>Mensagem</label>
+    <textarea id="w_msg">Olá! Vi o anúncio da The Office e quero saber mais sobre o curso de Tráfego Pago e Sites com IA.</textarea>
+    <label>Modelos rápidos</label>
+    <div class="acts" id="w_tpl"></div>
+    <div class="out" id="w_out"></div>
+    <div class="acts"><button class="btn pri" data-copy="w_out">Copiar link</button><a class="btn" id="w_open" href="#" target="_blank" rel="noopener">Abrir no WhatsApp ↗</a></div>
+  </div>
+</section>
+
+<!-- ROTINA -->
+<section class="sec-tab" id="t-rotina">
+  <div class="panel">
+    <h3>Rotina de marketing</h3>
+    <p class="d">Marque conforme fizer. A diária zera sozinha todo dia; a semanal, toda segunda.</p>
+    <div class="bar"><i id="r_bar"></i></div><small id="r_pct" style="color:var(--mut)"></small>
+    <h2>Hoje</h2><div id="r_daily"></div>
+    <h2>Esta semana</h2><div id="r_weekly"></div>
+  </div>
+</section>
+
+<!-- CALC -->
+<section class="sec-tab" id="t-calc">
+  <div class="panel">
+    <h3>Calculadora de campanha</h3>
+    <p class="d">Coloque os números do Gerenciador ou do Google Ads e veja se a campanha está se pagando.</p>
+    <div class="row">
+      <div><label>Valor investido (R$)</label><input id="c_inv" type="number" value="300" inputmode="decimal"></div>
+      <div><label>Impressões</label><input id="c_imp" type="number" value="25000" inputmode="numeric"></div>
+    </div>
+    <div class="row">
+      <div><label>Cliques no link</label><input id="c_cli" type="number" value="400" inputmode="numeric"></div>
+      <div><label>Conversas / leads</label><input id="c_lead" type="number" value="30" inputmode="numeric"></div>
+    </div>
+    <div class="row">
+      <div><label>Matrículas</label><input id="c_mat" type="number" value="2" inputmode="numeric"></div>
+      <div><label>Preço do curso (R$)</label><input id="c_preco" type="number" value="1129.99" inputmode="decimal"></div>
+    </div>
+    <h2>Resultado</h2>
+    <div class="kpis" id="c_out"></div>
+  </div>
+</section>
+
+<p class="note">Os botões abrem as plataformas oficiais já logadas na sua conta. Suas edições e marcações ficam salvas neste aparelho — use <b>Backup</b> para levar para outro.</p>
+</div>
+
+<div class="modal" id="mEdit"><div class="box">
+  <h3 id="mTitle" style="margin-bottom:6px">Editar atalho</h3>
+  <label>Nome</label><input id="e_name">
+  <label>Descrição curta</label><input id="e_desc">
+  <label>Link (https://...)</label><input id="e_url" placeholder="https://">
+  <label>Seção</label><select id="e_grp"></select>
+  <label>Cor do ícone</label><input id="e_color" type="color" style="height:42px;padding:4px">
+  <div class="acts" style="justify-content:space-between;margin-top:16px">
+    <button class="btn" id="e_del" style="color:#ff6b6b">Excluir</button>
+    <div style="display:flex;gap:8px"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="e_save">Salvar</button></div>
+  </div>
+</div></div>
+
+<div class="modal" id="mBackup"><div class="box">
+  <h3 style="margin-bottom:6px">Backup dos atalhos</h3>
+  <p class="d" style="color:var(--mut);font-size:13px">Copie o código para guardar, ou cole um código salvo e toque em Restaurar.</p>
+  <textarea id="b_txt" style="min-height:160px;font:12px ui-monospace,monospace"></textarea>
+  <div class="acts" style="justify-content:space-between">
+    <button class="btn" id="b_reset" style="color:#ff6b6b">Voltar ao padrão</button>
+    <div style="display:flex;gap:8px"><button class="btn" data-copy="b_txt">Copiar</button><button class="btn pri" id="b_restore">Restaurar</button><button class="btn" data-close>Fechar</button></div>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const GROUPS=["Redes sociais","Anúncios","Site e criação"];
+const DEFAULT=[
+ {g:0,n:"Instagram",d:"@escolatheoffice",u:"https://www.instagram.com/escolatheoffice/",c:"#d62976",i:"IG"},
+ {g:0,n:"Facebook",d:"Toque e cole o link da página",u:"",c:"#1877f2",i:"f"},
+ {g:0,n:"WhatsApp da escola",d:"(11) 91530-5883",u:"https://wa.me/5511915305883",c:"#25d366",i:"WA"},
+ {g:1,n:"Gerenciador de Anúncios",d:"Campanhas do Meta",u:"https://adsmanager.facebook.com/",c:"#0866ff",i:"AD"},
+ {g:1,n:"Meta Business Suite",d:"Posts, directs e insights",u:"https://business.facebook.com/latest/home",c:"#0866ff",i:"BS"},
+ {g:1,n:"Google Ads",d:"Campanhas no Google",u:"https://ads.google.com/",c:"#fbbc04",i:"GA"},
+ {g:1,n:"Meta Pixel",d:"Gerenciador de Eventos",u:"https://business.facebook.com/events_manager2/",c:"#5b6b7f",i:"PX"},
+ {g:2,n:"Site da escola",d:"theofficeschool.netlify.app",u:"https://theofficeschool.netlify.app",c:"#c6ff00",i:"TO"},
+ {g:2,n:"Google Analytics",d:"Visitas do site",u:"https://analytics.google.com/",c:"#e37400",i:"GA4"},
+ {g:2,n:"Canva",d:"Editar artes",u:"https://www.canva.com/",c:"#7d2ae8",i:"Cv"}
+];
+const K="theoffice_hub_v2";
+const S={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let links=S.get(K,null)||JSON.parse(JSON.stringify(DEFAULT));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),1800)}
+function save(){S.set(K,links)}
+
+/* TABS */
+function showTab(t){document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("act",b.dataset.t===t));
+ document.querySelectorAll(".sec-tab").forEach(s=>s.classList.toggle("act",s.id==="t-"+t))}
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;showTab(b.dataset.t);try{history.replaceState(null,"","#"+b.dataset.t)}catch(_){location.hash=b.dataset.t}};
+const h=location.hash.slice(1);if(["atalhos","post","utm","whats","rotina","calc"].includes(h))showTab(h);
+
+/* ATALHOS */
+function render(){
+ const q=$("q").value.trim().toLowerCase();let html="";
+ GROUPS.forEach((g,gi)=>{
+  const items=links.map((l,i)=>({...l,idx:i})).filter(l=>l.g===gi&&(!q||(l.n+" "+l.d+" "+g).toLowerCase().includes(q)));
+  if(!items.length&&!document.body.classList.contains("editing"))return;
+  html+=`<h2>${esc(g)}</h2><div class="grid">`;
+  items.forEach(l=>{const pend=!l.u;
+   html+=`<a class="card${pend?" pend":""}" ${pend?'href="#" data-cfg="'+l.idx+'"':'href="'+esc(l.u)+'" target="_blank" rel="noopener"'}>
+   <div class="ic" style="background:${esc(l.c)};${l.c.toLowerCase()==="#c6ff00"?"color:#000":""}">${esc(l.i||l.n.slice(0,2))}</div>
+   <div class="ct"><b>${esc(l.n)}</b><span>${pend?"⚠ "+esc(l.d):esc(l.d)}</span></div>
+   <span class="arrow">↗</span>
+   <div class="edit-ctl"><button class="mini" data-up="${l.idx}" title="Subir">↑</button><button class="mini" data-ed="${l.idx}" title="Editar">✎</button></div></a>`});
+  html+=`<button class="addcard" data-add="${gi}">+ Adicionar atalho</button></div>`;
+ });
+ $("groups").innerHTML=html||'<p style="color:var(--mut)">Nada encontrado.</p>';
+}
+$("q").oninput=render;
+$("groups").onclick=e=>{
+ const ed=e.target.closest("[data-ed]"),up=e.target.closest("[data-up]"),add=e.target.closest("[data-add]"),cfg=e.target.closest("[data-cfg]");
+ if(ed){e.preventDefault();openEdit(+ed.dataset.ed)}
+ else if(up){e.preventDefault();const i=+up.dataset.up,g=links[i].g;let j=i-1;while(j>=0&&links[j].g!==g)j--;if(j>=0){[links[i],links[j]]=[links[j],links[i]];save();render()}}
+ else if(add){openEdit(-1,+add.dataset.add)}
+ else if(cfg){e.preventDefault();openEdit(+cfg.dataset.cfg)}
+ else if(document.body.classList.contains("editing")){const c=e.target.closest(".card");if(c)e.preventDefault()}
+};
+$("btnEdit").onclick=()=>{document.body.classList.toggle("editing");const on=document.body.classList.contains("editing");$("btnEdit").classList.toggle("on",on);$("btnEdit").textContent=on?"✓ Concluir":"✏️ Editar links";render()};
+
+/* MODAL EDIT */
+let editing=-1,addGrp=0;
+$("e_grp").innerHTML=GROUPS.map((g,i)=>`<option value="${i}">${esc(g)}</option>`).join("");
+function openEdit(i,g){editing=i;const l=i>=0?links[i]:{n:"",d:"",u:"",g:g||0,c:"#c6ff00"};
+ $("mTitle").textContent=i>=0?"Editar atalho":"Novo atalho";$("e_name").value=l.n;$("e_desc").value=l.u?l.d:(i>=0&&!l.u?"":l.d);
+ $("e_url").value=l.u;$("e_grp").value=l.g;$("e_color").value=/^#[0-9a-f]{6}$/i.test(l.c)?l.c:"#c6ff00";$("e_del").classList.toggle("hide",i<0);$("mEdit").classList.add("show");setTimeout(()=>$("e_url").focus(),50)}
+$("e_save").onclick=()=>{let u=$("e_url").value.trim();if(u&&!/^https?:\/\//i.test(u))u="https://"+u;
+ const n=$("e_name").value.trim()||"Atalho";const item={n,d:$("e_desc").value.trim()||(u?u.replace(/^https?:\/\/(www\.)?/,""):"Toque em Editar e cole o link"),u,g:+$("e_grp").value,c:$("e_color").value,i:editing>=0?links[editing].i:n.slice(0,2).toUpperCase()};
+ if(editing>=0)links[editing]=item;else links.push(item);save();render();$("mEdit").classList.remove("show");toast("Atalho salvo")};
+$("e_del").onclick=()=>{if($("e_del").dataset.sure){links.splice(editing,1);save();render();$("mEdit").classList.remove("show");toast("Excluído");delete $("e_del").dataset.sure;$("e_del").textContent="Excluir"}else{$("e_del").dataset.sure=1;$("e_del").textContent="Toque de novo p/ excluir"}};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest(".modal").classList.remove("show"));
+document.querySelectorAll(".modal").forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove("show")});
+
+/* BACKUP */
+$("btnBackup").onclick=()=>{$("b_txt").value=JSON.stringify(links);$("mBackup").classList.add("show")};
+$("b_restore").onclick=()=>{try{const v=JSON.parse($("b_txt").value);if(!Array.isArray(v))throw 0;links=v;save();render();$("mBackup").classList.remove("show");toast("Backup restaurado")}catch(e){toast("Código inválido")}};
+$("b_reset").onclick=()=>{if($("b_reset").dataset.sure){links=JSON.parse(JSON.stringify(DEFAULT));save();render();$("mBackup").classList.remove("show");toast("Padrão restaurado");delete $("b_reset").dataset.sure;$("b_reset").textContent="Voltar ao padrão"}else{$("b_reset").dataset.sure=1;$("b_reset").textContent="Toque de novo p/ confirmar"}};
+
+/* COPY */
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;const el=$(b.dataset.copy);const v=el.value!==undefined&&el.tagName==="TEXTAREA"?el.value:el.textContent;
+ try{await navigator.clipboard.writeText(v);toast("Copiado!")}catch(_){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Selecionado — copie manualmente")}});
+
+/* UTM */
+const slug=s=>s.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function utm(){let base=$("u_url").value.trim()||"https://theofficeschool.netlify.app";if(!/^https?:\/\//.test(base))base="https://"+base;
+ const p=new URLSearchParams();p.set("utm_source",$("u_src").value);p.set("utm_medium",$("u_med").value);
+ const c=slug($("u_camp").value),ct=slug($("u_cont").value);if(c)p.set("utm_campaign",c);if(ct)p.set("utm_content",ct);
+ let out;try{const u=new URL(base);p.forEach((v,k)=>u.searchParams.set(k,v));out=u.toString()}catch(e){out=base+(base.includes("?")?"&":"?")+p}
+ $("u_out").textContent=out;$("u_open").href=out}
+["u_url","u_src","u_med","u_camp","u_cont"].forEach(i=>$(i).addEventListener("input",utm));utm();
+
+/* WHATS */
+const TPL={"Anúncio":"Olá! Vi o anúncio da The Office e quero saber mais sobre o curso de Tráfego Pago e Sites com IA.","Valores":"Olá! Quero saber valores e formas de pagamento do curso da The Office.","Turmas":"Olá! Quais horários de turma ainda têm vaga na The Office?","Site":"Olá! Vim pelo site da The Office e quero mais informações sobre o curso."};
+$("w_tpl").innerHTML=Object.keys(TPL).map(k=>`<button class="btn" data-tpl="${k}">${k}</button>`).join("");
+$("w_tpl").onclick=e=>{const b=e.target.closest("[data-tpl]");if(b){$("w_msg").value=TPL[b.dataset.tpl];wa()}};
+function wa(){let n=$("w_num").value.replace(/\D/g,"");if(n.length<=11)n="55"+n;const out=`https://wa.me/${n}${$("w_msg").value.trim()?"?text="+encodeURIComponent($("w_msg").value.trim()):""}`;$("w_out").textContent=out;$("w_open").href=out}
+["w_num","w_msg"].forEach(i=>$(i).addEventListener("input",wa));wa();
+
+/* ROTINA */
+const DAILY=["Responder directs e comentários do Instagram","Responder WhatsApp e leads do dia","Conferir gasto e resultado no Gerenciador de Anúncios","Conferir Google Ads (cliques e termos de pesquisa)","Postar no feed ou stories (dica do Offi)","Interagir 15 min com público local (Itaquá)"];
+const WEEKLY=["Gravar e postar 2 reels com o Th","Revisar criativos: pausar os piores, duplicar o melhor","Adicionar palavras negativas no Google Ads","Checar Pixel no Gerenciador de Eventos","Atualizar públicos (envolvimento e semelhantes)","Gerar relatório semanal de marketing","Ver anúncios dos concorrentes na Biblioteca"];
+function dayKey(){const d=new Date();return d.toISOString().slice(0,10)}
+function weekKey(){const d=new Date();const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));return m.toISOString().slice(0,10)}
+function rotina(){const dk="to_d_"+dayKey(),wk="to_w_"+weekKey();const dd=S.get(dk,{}),ww=S.get(wk,{});
+ const mk=(arr,st,key,id)=>{$(id).innerHTML=arr.map((t,i)=>`<label class="chk${st[i]?" done":""}"><input type="checkbox" data-k="${key}" data-i="${i}" ${st[i]?"checked":""}><span>${esc(t)}</span></label>`).join("")};
+ mk(DAILY,dd,dk,"r_daily");mk(WEEKLY,ww,wk,"r_weekly");
+ const tot=DAILY.length+WEEKLY.length,done=Object.values(dd).filter(Boolean).length+Object.values(ww).filter(Boolean).length;
+ $("r_bar").style.width=(done/tot*100)+"%";$("r_pct").textContent=`${done} de ${tot} tarefas concluídas`}
+document.getElementById("t-rotina").addEventListener("change",e=>{const c=e.target;if(!c.dataset.k)return;const st=S.get(c.dataset.k,{});st[c.dataset.i]=c.checked;S.set(c.dataset.k,st);rotina()});
+rotina();
+
+/* CALC */
+const brl=v=>isFinite(v)?v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}):"—";
+const pct=v=>isFinite(v)?v.toLocaleString("pt-BR",{maximumFractionDigits:2})+"%":"—";
+function calc(){const g=id=>parseFloat($(id).value)||0;const inv=g("c_inv"),imp=g("c_imp"),cli=g("c_cli"),lead=g("c_lead"),mat=g("c_mat"),pr=g("c_preco");
+ const fat=mat*pr,roas=inv?fat/inv:NaN;
+ const k=[["CPM (custo por mil)",brl(inv/imp*1000)],["CTR",pct(cli/imp*100)],["CPC (custo por clique)",brl(inv/cli)],["Custo por lead",brl(inv/lead)],["Clique → lead",pct(lead/cli*100)],["Lead → matrícula",pct(mat/lead*100)],["Custo por matrícula",brl(inv/mat)],["Faturamento",brl(fat)],["ROAS",isFinite(roas)?roas.toLocaleString("pt-BR",{maximumFractionDigits:1})+"x":"—"],["Lucro após anúncio",brl(fat-inv)]];
+ $("c_out").innerHTML=k.map(([a,b])=>`<div class="kpi"><small>${a}</small><div>${b}</div></div>`).join("")}
+["c_inv","c_imp","c_cli","c_lead","c_mat","c_preco"].forEach(i=>$(i).addEventListener("input",calc));calc();
+
+/* POST */
+let mascot=null;try{const m=localStorage.getItem("to_mascot");if(m){mascot=new Image();mascot.src=m}}catch(e){}
+$("p_img").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{mascot=new Image();mascot.onload=draw;mascot.src=r.result;try{localStorage.setItem("to_mascot",r.result)}catch(_){}};r.readAsDataURL(f)};
+function wrap(ctx,text,maxW){const words=String(text).split(/\s+/);const lines=[];let l="";for(const w of words){const t=l?l+" "+w:w;if(ctx.measureText(t).width>maxW&&l){lines.push(l);l=w}else l=t}if(l)lines.push(l);return lines}
+function fit(ctx,text,maxW,maxH,start,min,weight,lh){let s=start,lines;for(;s>=min;s-=2){ctx.font=weight==800?`800 ${s}px Archivo,Arial,sans-serif`:`${s}px 'Archivo Black','Arial Black',sans-serif`;lines=wrap(ctx,text,maxW);if(lines.length*s*lh<=maxH)break}return{s,lines}}
+function robot(ctx,x,y,r){ctx.save();ctx.translate(x,y);ctx.fillStyle="#c6ff00";ctx.beginPath();ctx.roundRect(-r,-r*.8,r*2,r*1.6,r*.4);ctx.fill();
+ ctx.fillStyle="#070807";ctx.beginPath();ctx.arc(-r*.4,-r*.1,r*.2,0,7);ctx.arc(r*.4,-r*.1,r*.2,0,7);ctx.fill();
+ ctx.lineWidth=r*.1;ctx.strokeStyle="#070807";ctx.beginPath();ctx.arc(0,r*.2,r*.35,.2*Math.PI,.8*Math.PI);ctx.stroke();
+ ctx.strokeStyle="#c6ff00";ctx.lineWidth=r*.1;ctx.beginPath();ctx.moveTo(0,-r*.8);ctx.lineTo(0,-r*1.15);ctx.stroke();ctx.fillStyle="#c6ff00";ctx.beginPath();ctx.arc(0,-r*1.2,r*.13,0,7);ctx.fill();ctx.restore()}
+function art(cv,story){const ctx=cv.getContext("2d"),W=cv.width,H=cv.height,P=story?90:80;
+ ctx.fillStyle="#070807";ctx.fillRect(0,0,W,H);
+ let g=ctx.createRadialGradient(W*.9,0,0,W*.9,0,W*.9);g.addColorStop(0,"rgba(198,255,0,.22)");g.addColorStop(1,"rgba(198,255,0,0)");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle="rgba(198,255,0,.07)";ctx.lineWidth=2;for(let i=0;i<W;i+=60){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,H);ctx.stroke()}for(let i=0;i<H;i+=60){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(W,i);ctx.stroke()}
+ // header
+ const top=story?150:P;ctx.fillStyle="#c6ff00";ctx.font="40px 'Archivo Black','Arial Black',sans-serif";ctx.textBaseline="top";ctx.fillText("THE OFFICE",P,top);
+ const tag=$("p_tipo").value.toUpperCase();ctx.font="800 26px Archivo,Arial,sans-serif";const tw=ctx.measureText(tag).width+40;
+ ctx.fillStyle="#c6ff00";ctx.beginPath();ctx.roundRect(W-P-tw,top-4,tw,50,25);ctx.fill();ctx.fillStyle="#070807";ctx.fillText(tag,W-P-tw+20,top+8);
+ // title
+ const tY=story?320:200, tH=story?520:300;const T=fit(ctx,$("f_tit").value.toUpperCase(),W-P*2,tH,story?110:92,44,"x",1.05);
+ ctx.fillStyle="#f2f5ee";T.lines.forEach((l,i)=>ctx.fillText(l,P,tY+i*T.s*1.05));
+ let y=tY+T.lines.length*T.s*1.05+40;ctx.fillStyle="#c6ff00";ctx.fillRect(P,y,140,10);y+=50;
+ // mascot area
+ const mR=story?190:150,mx=W-P-mR,my=H-(story?460:P+mR+60);
+ // tip box
+ const boxW=story?W-P*2:W-P*2-mR*2-30, boxH=story?(my-mR-80-y):(H-P-110-y);
+ ctx.fillStyle="#111311";ctx.strokeStyle="rgba(198,255,0,.5)";ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(P,y,boxW,boxH,30);ctx.fill();ctx.stroke();
+ const B=fit(ctx,$("f_txt").value,boxW-80,boxH-80,story?58:46,24,800,1.3);ctx.fillStyle="#f2f5ee";B.lines.forEach((l,i)=>ctx.fillText(l,P+40,y+40+i*B.s*1.3));
+ // mascot
+ if(mascot&&mascot.complete&&mascot.naturalWidth){const s=Math.min(mR*2.2/mascot.naturalWidth,mR*2.2/mascot.naturalHeight);const w=mascot.naturalWidth*s,h=mascot.naturalHeight*s;ctx.drawImage(mascot,mx-w/2,my-h/2,w,h)}else robot(ctx,mx,my,mR*.75);
+ // cta
+ const cy=story?H-220:H-P-70;ctx.font="800 "+(story?40:32)+"px Archivo,Arial,sans-serif";const cta=$("f_cta").value;const cw=Math.min(ctx.measureText(cta).width+60,story?W-P*2:W-P*2-mR*2-40);
+ ctx.fillStyle="#c6ff00";ctx.beginPath();ctx.roundRect(P,cy,cw,story?80:66,40);ctx.fill();ctx.fillStyle="#070807";ctx.fillText(cta,P+30,cy+(story?20:17),cw-60);
+ ctx.fillStyle="#8d968a";ctx.font="700 "+(story?30:24)+"px Archivo,Arial,sans-serif";ctx.fillText("@escolatheoffice",P,story?H-110:H-P+14);
+}
+function draw(){if($("p_res").classList.contains("hide"))return;art($("cv_feed"),false);art($("cv_story"),true)}
+["f_tit","f_txt","f_cta","p_tipo"].forEach(i=>$(i).addEventListener("input",draw));
+function localPost(sub,tipo){const s=sub.trim();return{titulo:s.length>48?s.slice(0,45)+"...":s,dica:"Antes de investir em anúncios, entenda bem este ponto: "+s+". Quem domina isso gasta menos e vende mais.",cta:"Chama no WhatsApp: (11) 91530-5883",legenda:`${s}\n\nNa The Office você aprende tráfego pago e criação de sites com IA na prática, em turmas pequenas e presenciais em Itaquá.\n\n📲 Chama no WhatsApp: (11) 91530-5883\n\n#trafegopago #marketingdigital #itaquaquecetuba #escolatheoffice`}}
+let sampleFn=null;(async()=>{try{sampleFn=await claude.use("sample")}catch(e){}})();
+$("p_go").onclick=async()=>{const sub=$("p_sub").value.trim();if(!sub){toast("Digite o assunto");return}const tipo=$("p_tipo").value;
+ $("p_go").disabled=true;$("p_st").textContent="Criando...";let d=null;
+ if(sampleFn){try{d=await sampleFn.json(`Você é redator de redes sociais da "The Office", escola presencial de tráfego pago e criação de sites com IA em Itaquaquecetuba-SP, turmas pequenas. Crie um post do tipo "${tipo}" sobre o assunto: "${sub}".
+Regras: português do Brasil, linguagem simples e direta para pequenos empreendedores; não cite número de aulas, horas do curso nem preço; contato WhatsApp (11) 91530-5883; Instagram @escolatheoffice.
+Responda SOMENTE um JSON: {"titulo": "título de impacto com no máximo 7 palavras", "dica": "texto da arte com 25 a 45 palavras, prático", "cta": "chamada curta com no máximo 6 palavras", "legenda": "legenda do Instagram com 60 a 120 palavras, emojis moderados, chamada para o WhatsApp e 5 a 8 hashtags no final"}`,{modelTier:"default"})}catch(e){d=null;if(e&&e.code==="not_granted")sampleFn=null}}
+ if(!d||!d.titulo)d=localPost(sub,tipo);
+ $("f_tit").value=d.titulo;$("f_txt").value=d.dica;$("f_cta").value=d.cta;$("f_leg").value=d.legenda;
+ $("p_res").classList.remove("hide");try{await Promise.all([document.fonts.load("60px 'Archivo Black'"),document.fonts.load("800 40px Archivo")])}catch(_){}draw();$("p_go").disabled=false;$("p_st").textContent=sampleFn?"Pronto! Ajuste os textos se quiser.":"Pronto (modo simples, sem IA).";
+ $("p_res").scrollIntoView({behavior:"smooth"})};
+let dl=null;(async()=>{try{dl=await claude.use("downloads")}catch(e){}if(!dl)$("p_dlhint").textContent="Se o botão de baixar não funcionar, toque e segure na imagem para salvar."})();
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-dl]");if(!b)return;const cv=$(b.dataset.dl==="feed"?"cv_feed":"cv_story");
+ const name=`theoffice-${b.dataset.dl}-${slug($("f_tit").value)||"post"}.png`;
+ if(dl){cv.toBlob(async blob=>{try{await dl.save({filename:name,data:blob});toast("Imagem salva")}catch(err){toast("Download cancelado")}},"image/png")}
+ else{const w=document.createElement("img");w.src=cv.toDataURL("image/png");w.style.cssText="width:100%;border-radius:12px;margin-top:8px";cv.parentNode.appendChild(w);toast("Toque e segure na imagem para salvar")}});
+
+render();
+</script>
+</body>
+</html>

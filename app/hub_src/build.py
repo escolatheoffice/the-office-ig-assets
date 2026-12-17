@@ -1,7 +1,10 @@
 import re, sys
-SP='/tmp/claude-0/-home-user-the-office-ig-assets/445b1223-75bc-5a91-a02d-de5832e5eb37/scratchpad'
-studio=open('/home/user/the-office-ig-assets/app/reel_studio_online.html').read()
-hub=open(f'{SP}/hub/original.html').read()
+import os, json
+HERE=os.path.dirname(os.path.abspath(__file__))
+APP=os.path.dirname(HERE)
+OUT=os.path.join(APP,'hub_redes_anuncios.html')
+studio=open(os.path.join(APP,'reel_studio_online.html')).read()
+hub=open(os.path.join(HERE,'original.html')).read()
 
 css=studio[studio.index('<style>')+7:studio.index('</style>')]
 markup=studio[studio.index('<main>'):studio.index('</main>')+7]
@@ -49,7 +52,8 @@ js=js.replace(old,"""function loop(){
   if (!recording && cv.offsetParent !== null){""")
 js='(() => {\n'+js+'\n})();\n'
 
-r5css=open(f'{SP}/hub/r5.css').read(); r5html=open(f'{SP}/hub/r5.html').read(); r5js=open(f'{SP}/hub/r5.js').read()
+r5css=open(os.path.join(HERE,'r6.css')).read(); r5html=open(os.path.join(HERE,'r6.html')).read()
+r5js=open(os.path.join(HERE,'r6.js')).read().replace('__ROTEIROS__', json.dumps(json.load(open(os.path.join(HERE,'roteiros.json'))), ensure_ascii=False).replace('<','\\u003c'))
 section=f'''
 <!-- REELS / TIKTOK: padrao 5 cenas + Reel Studio (modelos animados) -->
 <section class="sec-tab" id="t-reels">
@@ -58,7 +62,7 @@ section=f'''
 {r5css}
 {css}
 </style>
-<div class="rmode" id="rmode"><button type="button" data-m="r5" class="act">Reels 5 cenas (padrão)</button><button type="button" data-m="rs">Modelos animados (300)</button></div>
+<div class="rmode" id="rmode"><span>Formato</span><button type="button" data-m="r5" class="act">Reels 5 cenas</button><button type="button" data-m="rs">Modelos animados</button></div>
 <div id="rm-r5">
 {r5html}
 </div>
@@ -68,6 +72,18 @@ section=f'''
 </div>
 </div>
 </section>
+'''
+HUBCSS='''
+/* refresh 2026-12: abas fixas com vidro, cartoes mais limpos */
+nav.tabs{position:sticky;top:0;z-index:20;margin:0 -16px 18px;padding:10px 16px;background:rgba(7,8,7,.72);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border-bottom:1px solid rgba(255,255,255,.06)}
+nav.tabs button{padding:9px 16px;font-size:14px;transition:background .18s,color .18s,border-color .18s}
+nav.tabs button:hover{border-color:var(--lime);color:var(--txt)}
+nav.tabs button:focus-visible,.btn:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.card,.panel{border-radius:18px}
+.rmode{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin:0 0 6px}
+.rmode span{font-size:12px;color:var(--mut);font-weight:600;margin-right:4px}
+.rmode button{padding:5px 11px;font:600 12px Archivo,sans-serif;background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:999px;cursor:pointer}\n.rmode button.act{background:var(--lime);color:#000;border-color:var(--lime)}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){nav.tabs{background:#070807}}
 '''
 TOGGLE='''<script>
 (() => {
@@ -84,9 +100,12 @@ def rep(a,b):
     assert hub.count(a)==1,(a[:60],hub.count(a)); hub=hub.replace(a,b)
 rep('<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Black&display=swap" rel="stylesheet">',
     '<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Black&display=swap" rel="stylesheet">\n<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Unbounded:wght@800;900&family=Figtree:wght@500;600;700;800&display=swap" rel="stylesheet">')
-rep('  <button data-t="post">✨ Criar post</button>','  <button data-t="reels">🎬 Reels / TikTok</button>\n  <button data-t="post">✨ Criar post</button>')
-rep('<!-- POST -->',section+'\n<!-- POST -->')
+rep('  <button data-t="atalhos" class="act">Atalhos</button>','  <button data-t="reels" class="act">🎬 Reels</button>\n  <button data-t="atalhos">Atalhos</button>')
+rep('<section class="sec-tab act" id="t-atalhos">','<section class="sec-tab" id="t-atalhos">')
+rep('</style>\n</head>', HUBCSS+'\n</style>\n</head>')
+rep('<!-- ATALHOS -->',section.replace('class="sec-tab" id="t-reels"','class="sec-tab act" id="t-reels"')+'\n<!-- ATALHOS -->')
 rep('if(["atalhos","post","utm","whats","rotina","calc"].includes(h))showTab(h);','if(["atalhos","reels","post","utm","whats","rotina","calc"].includes(h))showTab(h);')
 rep('</body>\n</html>','<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>\n<script>\n'+js+'</script>\n<script>\n'+r5js+'</script>\n'+TOGGLE+'\n</body>\n</html>')
-open(f'{SP}/hub/hub.html','w').write(hub)
+open(OUT,'w').write(hub)
+print('ok', OUT, len(hub))
 print('ok', len(hub))

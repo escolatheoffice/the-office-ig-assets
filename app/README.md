@@ -72,3 +72,14 @@ O Reel Studio também está inteiro na aba **🎬 Reels / TikTok** do "Hub The O
 O hub tem banco de dados próprio, com os mesmos 300 modelos e o histórico copiado em 24/11/2026;
 daqui pra frente, o que for usado no hub fica registrado no banco do hub (e o Reel Studio avulso
 continua com o banco dele).
+
+## Reels com fotos (Hub, dez/2026)
+
+A aba **🎬 Reels** é a primeira do Hub e foi refeita em 3 passos: **Roteiro → Fotos → Baixar e copiar**.
+- Roteiros prontos (`app/hub_src/roteiros.json`, 8 temas no padrão de 5 cenas), "Escrever com IA",
+  ou os seus roteiros salvos (coleção `roteiros` do banco do Hub).
+- Fotos: 20 imagens recortadas em 9:16 (`app/reels-img/`), 5 sorteadas por vídeo sem repetir,
+  evitando as usadas recentemente; dá para trocar uma a uma ou desligar (fundo preto).
+- Copiar tudo (legenda + hashtags), só a legenda, só as hashtags ou os textos das cenas.
+Fonte da aba: `app/hub_src/` (r6.html, r6.css, r6.js, roteiros.json). Para remontar o Hub:
+`python3 app/hub_src/build.py` (gera `app/hub_redes_anuncios.html`).
