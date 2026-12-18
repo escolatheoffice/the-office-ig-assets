@@ -91,7 +91,9 @@ Mesmo motor do padrão de 5 cenas, voltado a Reels de GTA 6 (página de fã, nã
 - Projeto padrão "GTA 6": estrutura gancho → informação → contexto → 3 pontos → fechamento ("Segue o perfil").
 - Formatos para a IA: notícia, teoria, curiosidade, top 3, comparação, opinião/enquete. A IA usa só os fatos
   colados no tema; o que não for confirmado sai como rumor/teoria; nunca fala como se fosse a Rockstar.
-- Sem fotos, usa um fundo neon animado (pôr do sol com grade). Fotos próprias podem ser enviadas por projeto.
+- Sem fotos, usa um fundo neon animado (pôr do sol com grade).
+- Imagens próprias: área "Enviar imagens novas" no passo 2 (arrastar, escolher ou colar com Ctrl+V; JPG/PNG/WebP,
+  até 20 por vez, recortadas em 9:16 e salvas no projeto). Tocar numa imagem a coloca na cena da prévia; × remove.
 - Dá para criar outros projetos (tipo "Games/notícias" ou "Negócio"), cada um com marca, cor, rodapé,
   fechamento, legenda, hashtags, fotos e roteiros próprios. Banco de dados próprio (`projetos`, `roteiros`).
 Fonte: `app/estudio/src/` (page.html, app.js). Para remontar: `python3 app/estudio/build.py`.

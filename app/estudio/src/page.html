@@ -118,6 +118,28 @@ details.edit[open] summary::before{content:'–'}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .color{display:flex;align-items:center;gap:10px}
 .color input[type=color]{width:46px;height:40px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);padding:3px;cursor:pointer}
+.upbox{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.galhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.galhead h3{margin:0;font-size:15px;font-weight:800}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:22px 16px;border:2px dashed var(--line2);border-radius:var(--r-md);background:var(--card2);cursor:pointer;transition:border-color var(--dur) var(--ease),background var(--dur) var(--ease)}
+.drop:hover,.drop.over{border-color:var(--acc);background:var(--acc-soft)}
+.drop:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop svg{width:30px;height:30px;color:var(--acc)}
+.drop b{font-size:15px}
+.drop span{font-size:13px;color:var(--mut);max-width:48ch}
+.drop.off{opacity:.5;pointer-events:none}
+.upbar{height:6px;background:var(--bg);border-radius:6px;overflow:hidden;margin-top:10px}
+.upbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin-top:12px}
+.gal:empty{display:none}
+.gi{position:relative;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:var(--bg);border:1px solid var(--line2)}
+.gi.nova{border-color:var(--acc)}
+.gi>button.use{all:unset;display:block;width:100%;height:100%;cursor:pointer}
+.gi>button.use:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.gi img{width:100%;height:100%;object-fit:cover;display:block}
+.gi>button.x{position:absolute;top:4px;right:4px;min-width:26px;height:26px;padding:0 6px;border-radius:999px;border:0;background:rgba(6,7,6,.85);color:#fff;font:800 13px var(--f-txt);cursor:pointer}
+.gi>button.x.sure{background:var(--danger);color:#000}
 .pfotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-top:10px}
 .pfoto{position:relative;aspect-ratio:9/16;border-radius:8px;overflow:hidden;background:var(--card2)}
 .pfoto img{width:100%;height:100%;object-fit:cover;display:block}
@@ -198,6 +220,20 @@ details.edit[open] summary::before{content:'–'}
         <div class="thumbs" id="thumbs"></div>
         <div class="row"><button class="btn ghost sm" id="trocar" type="button">Sortear outras fotos</button>
           <span class="hint" id="fotosInfo">Toque numa foto para trocar só ela.</span></div>
+
+        <div class="upbox">
+          <div class="galhead"><h3>Enviar imagens novas</h3><span class="hint" id="galN"></span></div>
+          <label class="drop" id="drop" for="arquivo">
+            <input type="file" id="arquivo" accept="image/jpeg,image/png,image/webp" multiple>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            <b>Arraste as imagens aqui ou clique para escolher</b>
+            <span>Também dá para colar com Ctrl+V. JPG, PNG ou WebP, até 20 por vez. Elas são recortadas no formato vertical (9:16).</span>
+          </label>
+          <div class="upbar" id="upbar" hidden><i></i></div>
+          <p class="hint" id="upmsg"></p>
+          <div class="gal" id="gal"></div>
+          <p class="hint" id="galDica" hidden>Toque numa imagem para colocá-la na cena que está na prévia. O × remove do projeto.</p>
+        </div>
       </section>
 
       <section class="card">
@@ -266,9 +302,7 @@ details.edit[open] summary::before{content:'–'}
     <h3>Fotos</h3>
     <label class="switch" style="margin:0"><input type="checkbox" id="f_padrao"><span aria-hidden="true"></span>Incluir as 20 fotos padrão (escritório e sala de aula)</label>
     <p class="hint">Sem fotos, o vídeo usa o fundo neon animado. Use só imagens que você pode publicar.</p>
-    <div class="pfotos" id="f_fotos"></div>
-    <label class="upl" id="f_upl"><input type="file" id="f_file" accept="image/*" multiple>+ Enviar fotos do projeto (ficam no formato vertical)</label>
-    <p class="hint" id="f_fmsg"></p>
+    <p class="hint">Para enviar ou remover imagens, use "Enviar imagens novas" no passo 2 da página.</p>
     <div class="pactions">
       <button class="btn danger sm" id="f_del" type="button">Excluir projeto</button>
       <div class="row"><button class="btn ghost" id="f_cancel" type="button">Cancelar</button><button class="btn" id="f_save" type="button">Salvar projeto</button></div>

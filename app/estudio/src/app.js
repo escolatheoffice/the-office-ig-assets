@@ -327,7 +327,7 @@ function preencherSelect(){
 function trocarProjeto(id){
   P = projetos.find(p => p.id === id) || projetos[0]; store.set('est-projeto', P.id);
   aplicarCor(); rotulos(); $('projNome').textContent = P.nome || 'Projeto'; preencherSelect(); listarRoteiros(); sortearFotos();
-  $('fotos').checked = pool().length > 0;
+  $('fotos').checked = pool().length > 0; novas = new Set(); galeria();
   let r = null; try { r = JSON.parse(store.get('est-rasc-' + P.id) || 'null'); } catch(e){}
   if (r && r.c1t){ const c = {}; CAMPOS.forEach(k => c[k] = r[k]); preencher(c, r.leg, r.tags, r.atual); }
   else { preencher(vazio(), legenda('Escreva aqui a pergunta do gancho', '👇', '', ''), P.tags, null); modo('ia'); }
@@ -345,9 +345,8 @@ function abrir(p, novo){
   $('f_sobre').value = d.sobre || ''; $('f_cta').value = d.cta || ''; $('f_tags').value = d.tags || '';
   $('f_estilo').value = d.estilo || 'gamer';
   $('f_cor').value = corValida(d.cor); $('f_corTxt').value = corValida(d.cor); $('f_padrao').checked = d.padrao !== false;
-  fotosEdit = [...(d.fotos || [])]; pfotos();
-  $('f_del').hidden = novo || p.id === 'gta6'; $('f_msg').textContent = ''; $('f_fmsg').textContent = '';
-  $('f_upl').hidden = !assets; if (!assets) $('f_fmsg').textContent = 'Envio de fotos disponível só para quem pode editar esta página, com ela aberta no claude.ai.';
+  fotosEdit = [...(d.fotos || [])];
+  $('f_del').hidden = novo || p.id === 'gta6'; $('f_msg').textContent = '';
   $('drawer').hidden = false; $('drawer').firstElementChild.scrollTop = 0; $('f_nome').focus({ preventScroll: true });
 }
 function fechar(){ $('drawer').hidden = true; }
@@ -358,33 +357,72 @@ $('drawer').addEventListener('click', e => { if (e.target === $('drawer')) fecha
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('drawer').hidden) fechar(); });
 $('f_cor').oninput = () => { $('f_corTxt').value = $('f_cor').value.toUpperCase(); };
 $('f_corTxt').oninput = () => { if (/^#[0-9a-f]{6}$/i.test($('f_corTxt').value)) $('f_cor').value = $('f_corTxt').value; };
-function pfotos(){
-  const box = $('f_fotos'); box.textContent = '';
-  fotosEdit.forEach((id, i) => {
-    const d = document.createElement('div'); d.className = 'pfoto';
-    const im = document.createElement('img'); im.src = '/_blob/' + id; im.alt = '';
-    const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Tirar esta foto do projeto');
-    x.onclick = () => { fotosEdit.splice(i, 1); pfotos(); };
-    d.append(im, x); box.append(d);
-  });
-}
 async function vertical(file){
   const bmp = await createImageBitmap(file), c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
   const g = c.getContext('2d'), r = Math.max(1080 / bmp.width, 1920 / bmp.height), w = bmp.width * r, h = bmp.height * r;
   g.drawImage(bmp, (1080 - w) / 2, (1920 - h) / 2, w, h);
   return new Promise(res => c.toBlob(res, 'image/jpeg', .84));
 }
-$('f_file').onchange = async e => {
-  const files = [...e.target.files].filter(f => f.type.startsWith('image/')).slice(0, 20); e.target.value = '';
-  if (!assets || !files.length) return;
-  let ok = 0;
-  for (const [i, f] of files.entries()){
-    $('f_fmsg').textContent = `Enviando foto ${i + 1} de ${files.length}…`;
-    try { const b = await vertical(f); const r = await assets.upload(b, { type: 'image/jpeg' }); fotosEdit.push(r.id); ok++; pfotos(); }
-    catch(err){ $('f_fmsg').textContent = err && err.code === 'quota_exceeded' ? 'O espaço de arquivos está cheio.' : 'Uma foto não pôde ser enviada (formato não suportado ou arquivo grande demais).'; }
+// ---------- enviar imagens (passo 2) ----------
+const semId = p => { const o = { ...p }; delete o.id; return o; };
+async function guardarProjeto(){
+  const i = projetos.findIndex(p => p.id === P.id); if (i >= 0) projetos[i] = P;
+  if (db) await db.collection('projetos').doc(P.id).set({ ...semId(P), em: Date.now() });
+}
+let novas = new Set();
+function galeria(){
+  const box = $('gal'); box.textContent = ''; const ids = P.fotos || [];
+  $('galN').textContent = ids.length ? `${ids.length} ${ids.length === 1 ? 'imagem' : 'imagens'} neste projeto` : '';
+  $('galDica').hidden = !ids.length;
+  ids.forEach(id => {
+    const d = document.createElement('div'); d.className = 'gi' + (novas.has(id) ? ' nova' : '');
+    const u = document.createElement('button'); u.type = 'button'; u.className = 'use'; u.title = 'Usar na cena da prévia';
+    const im = document.createElement('img'); im.src = '/_blob/' + id; im.alt = 'Imagem do projeto'; im.loading = 'lazy'; u.append(im);
+    u.onclick = () => { const k = Math.min(N - 1, Math.floor(cur() / D)); if (!$('fotos').checked){ $('fotos').checked = true; } if (sel.length !== N) sortearFotos(); sel[k] = '/_blob/' + id; thumbs(); irPara(k); $('upmsg').textContent = `Imagem colocada na cena ${k + 1}.`; };
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', 'Remover imagem do projeto');
+    x.onclick = async () => {
+      if (!x.classList.contains('sure')){ x.classList.add('sure'); x.textContent = 'Remover?'; setTimeout(() => { x.classList.remove('sure'); x.textContent = '×'; }, 2500); return; }
+      P.fotos = (P.fotos || []).filter(f => f !== id); sel = sel.map(s => s === '/_blob/' + id ? null : s); if (sel.some(s => !s)) sortearFotos();
+      try { await guardarProjeto(); if (assets) assets.delete(id).catch(() => {}); $('upmsg').textContent = 'Imagem removida.'; }
+      catch(e){ $('upmsg').textContent = 'Não consegui remover agora.'; }
+      galeria(); thumbs();
+    };
+    d.append(u, x); box.append(d);
+  });
+}
+function podeEnviar(){
+  $('drop').classList.toggle('off', !assets);
+  if (!assets) $('upmsg').textContent = 'Envio de imagens disponível só para quem pode editar esta página, com ela aberta no claude.ai.';
+}
+async function enviar(lista){
+  const files = [...lista].filter(f => /^image\/(jpeg|png|webp)$/.test(f.type));
+  if (!assets){ podeEnviar(); return; }
+  if (!files.length){ $('upmsg').textContent = 'Nenhuma imagem JPG, PNG ou WebP encontrada.'; return; }
+  const lote = files.slice(0, 20), feitas = []; let erro = '';
+  $('upbar').hidden = false; $('drop').classList.add('off');
+  for (const [i, f] of lote.entries()){
+    $('upmsg').textContent = `Enviando ${i + 1} de ${lote.length}…`; $('upbar').firstElementChild.style.width = (i / lote.length * 100) + '%';
+    try { const b = await vertical(f); const r = await assets.upload(b, { type: 'image/jpeg' }); feitas.push(r.id); }
+    catch(err){ erro = err && err.code === 'quota_exceeded' ? 'O espaço de arquivos está cheio.' : 'Alguma imagem não pôde ser enviada (arquivo grande demais ou formato não suportado).'; if (err && err.code === 'quota_exceeded') break; }
   }
-  if (ok) $('f_fmsg').textContent = `${ok} foto(s) enviada(s). Clique em "Salvar projeto" para guardar.`;
-};
+  $('upbar').firstElementChild.style.width = '100%'; setTimeout(() => { $('upbar').hidden = true; }, 600); $('drop').classList.remove('off');
+  if (feitas.length){
+    P.fotos = [...feitas, ...(P.fotos || [])].slice(0, 80); feitas.forEach(id => novas.add(id));
+    try { await guardarProjeto(); } catch(e){ erro = 'As imagens foram enviadas, mas não consegui salvar no projeto. Tente de novo.'; }
+    $('fotos').checked = true;
+    const novasSrc = feitas.map(id => '/_blob/' + id); sel = Array.from({ length: N }, (_, k) => novasSrc[k] || sel[k]).filter(Boolean); if (sel.length !== N) sortearFotos();
+    thumbs(); galeria();
+  }
+  $('upmsg').textContent = (feitas.length ? `${feitas.length} ${feitas.length === 1 ? 'imagem enviada' : 'imagens enviadas'} e já usadas na prévia.` + (lote.length < files.length ? ' Só as 20 primeiras foram enviadas.' : '') : '') + (erro ? ' ' + erro : '');
+}
+$('arquivo').onchange = e => { enviar(e.target.files); e.target.value = ''; };
+['dragenter', 'dragover'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+$('drop').addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files) enviar(e.dataTransfer.files); });
+document.addEventListener('paste', e => {
+  if (!$('drawer').hidden) return; const t = e.target; if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT')) return;
+  const files = [...(e.clipboardData ? e.clipboardData.files : [])]; if (files.length){ e.preventDefault(); enviar(files); }
+});
 $('f_save').onclick = async () => {
   const nome = $('f_nome').value.trim(); if (!nome){ $('f_msg').textContent = 'Dê um nome ao projeto.'; $('f_nome').focus(); return; }
   const dados = { estilo: $('f_estilo').value === 'negocio' ? 'negocio' : 'gamer', nome: nome.slice(0, 60), marca: $('f_marca').value.trim().slice(0, 40) || nome.slice(0, 40), rodape: $('f_rodape').value.trim().slice(0, 80),
@@ -419,7 +457,7 @@ const valido = p => p && typeof p.nome === 'string' && p.fech && typeof p.fech =
 if (window.claude && window.claude.use){
   window.claude.use('sample').then(s => { sample = s; if (!s) semIA(); }).catch(semIA);
   window.claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
-  window.claude.use('assets').then(a => { assets = a; }).catch(() => {});
+  window.claude.use('assets').then(a => { assets = a; podeEnviar(); }).catch(podeEnviar);
   window.claude.use('db').then(d => {
     db = d; if (!d) return;
     d.collection('projetos').onSnapshot(snap => {
@@ -427,7 +465,7 @@ if (window.claude && window.claude.use){
       if (!lista.find(p => p.id === 'gta6')) lista.unshift(GTA);
       projetos = lista; const alvo = projetos.find(p => p.id === P.id) || projetos[0];
       if (desejado && P.id !== desejado && projetos.find(p => p.id === desejado) && !recording){ const d = desejado; desejado = null; trocarProjeto(d); return; }
-      if (!recording && $('drawer').hidden){ P = alvo; aplicarCor(); layout(); }
+      if (!recording && $('drawer').hidden){ P = alvo; aplicarCor(); layout(); galeria(); }
       preencherSelect();
     }, () => {});
     d.collection('roteiros').onSnapshot(snap => {
