@@ -84,12 +84,14 @@ A aba **🎬 Reels** é a primeira do Hub e foi refeita em 3 passos: **Roteiro �
 Fonte da aba: `app/hub_src/` (r6.html, r6.css, r6.js, roteiros.json). Para remontar o Hub:
 `python3 app/hub_src/build.py` (gera `app/hub_redes_anuncios.html`).
 
-## Estúdio de Reels (outros temas e negócios)
+## Estúdio de Reels GTA 6
 
-Página separada: https://claude.ai/artifact/AXCVX5p6emhnV1PqVK4V2K
-Mesmo motor do padrão de 5 cenas, organizado por **projetos**. Cada projeto tem marca (texto no topo),
-cor de destaque, rodapé, contexto para a IA, fechamento (cena 5), parágrafo e chamada da legenda,
-hashtags, fotos próprias (enviadas e recortadas em 9:16) e roteiros salvos. "The Office (escola)" já vem
-pronto, com os 8 roteiros. Banco de dados próprio (coleções `projetos` e `roteiros`), separado do Hub.
-Fonte: `app/estudio/src/` (page.html, app.js). Para remontar: `python3 app/estudio/build.py`
-(gera `app/estudio/index.html`; as 20 fotos padrão vêm de `app/reels-img/`).
+Página separada (não mexe no Hub nem na escola): https://claude.ai/artifact/AXCVX5p6emhnV1PqVK4V2K
+Mesmo motor do padrão de 5 cenas, voltado a Reels de GTA 6 (página de fã, não oficial).
+- Projeto padrão "GTA 6": estrutura gancho → informação → contexto → 3 pontos → fechamento ("Segue o perfil").
+- Formatos para a IA: notícia, teoria, curiosidade, top 3, comparação, opinião/enquete. A IA usa só os fatos
+  colados no tema; o que não for confirmado sai como rumor/teoria; nunca fala como se fosse a Rockstar.
+- Sem fotos, usa um fundo neon animado (pôr do sol com grade). Fotos próprias podem ser enviadas por projeto.
+- Dá para criar outros projetos (tipo "Games/notícias" ou "Negócio"), cada um com marca, cor, rodapé,
+  fechamento, legenda, hashtags, fotos e roteiros próprios. Banco de dados próprio (`projetos`, `roteiros`).
+Fonte: `app/estudio/src/` (page.html, app.js). Para remontar: `python3 app/estudio/build.py`.

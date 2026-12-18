@@ -1,4 +1,4 @@
-<title>Estúdio de Reels</title>
+<title>Estúdio de Reels GTA 6</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800;900&family=Figtree:wght@500;600;700;800&display=swap">
@@ -133,7 +133,7 @@ details.edit[open] summary::before{content:'–'}
 </style>
 
 <div class="topbar"><div class="wrap">
-  <div class="brand"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--on-acc)"><path d="M12 19V5M6 11l6-6 6 6"/></svg></i><b>Estúdio de Reels</b></div>
+  <div class="brand"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--on-acc)"><path d="M12 19V5M6 11l6-6 6 6"/></svg></i><b>Estúdio GTA 6</b></div>
   <div class="proj">
     <label for="projeto">Projeto</label>
     <select id="projeto"></select>
@@ -147,7 +147,7 @@ details.edit[open] summary::before{content:'–'}
     <div>
       <p class="eyebrow" id="projNome">Projeto</p>
       <h1>Criar Reels</h1>
-      <p class="sub">Escolha um roteiro ou peça para a IA escrever um sobre qualquer tema. Confira a prévia, grave e copie a legenda.</p>
+      <p class="sub">Notícias, teorias e curiosidades de GTA 6 em Reels de 5 cenas. Escolha o formato, cole as informações, confira a prévia e copie a legenda.</p>
     </div>
     <ol class="steps" aria-label="Etapas"><li><b>1</b> Roteiro</li><li><b>2</b> Fotos</li><li><b>3</b> Baixar e copiar</li></ol>
   </div>
@@ -161,11 +161,12 @@ details.edit[open] summary::before{content:'–'}
           <button type="button" role="tab" data-m="prontos" aria-selected="false">Roteiros salvos</button>
         </div>
         <div id="iabox">
+          <div class="chips" id="formatos" aria-label="Formato do Reels"><button type="button" class="chip on" data-f="noticia">Notícia</button><button type="button" class="chip" data-f="teoria">Teoria</button><button type="button" class="chip" data-f="curiosidade">Curiosidade</button><button type="button" class="chip" data-f="top3">Top 3</button><button type="button" class="chip" data-f="comparacao">Comparação</button><button type="button" class="chip" data-f="enquete">Opinião / enquete</button></div>
           <div class="row">
-            <input type="text" id="tema" placeholder="Tema. Ex.: 3 erros ao escolher um salão de beleza" aria-label="Tema do Reels">
+            <input type="text" id="tema" placeholder="Tema + fatos. Ex.: novo trailer mostra praia e carros novos (cole o que foi divulgado)" aria-label="Tema do Reels">
             <button class="btn" id="ia" type="button">Escrever</button>
           </div>
-          <p class="hint" id="iamsg">A IA escreve as cenas 1 a 4 e a legenda usando o contexto do projeto. A cena 5 é o fechamento do projeto.</p>
+          <p class="hint" id="iamsg">A IA não sabe as notícias mais recentes: cole no tema o que foi divulgado. O que não estiver confirmado vira "rumor" ou "teoria". A cena 5 é o fechamento do projeto.</p>
         </div>
         <div id="prontos" hidden>
           <div class="chips" id="lista"></div>
@@ -176,16 +177,16 @@ details.edit[open] summary::before{content:'–'}
 
         <details class="edit" id="edit">
           <summary>Ver e editar os textos das cenas</summary>
-          <div class="scene"><p>Cena 1 · Gancho (pergunta)</p>
+          <div class="scene"><p id="sc1">Cena 1 · Gancho (pergunta)</p>
             <input type="text" id="c1r" aria-label="Rótulo da cena 1"><input type="text" id="c1t" aria-label="Pergunta da cena 1"><input type="text" id="c1a" aria-label="Apoio da cena 1"></div>
-          <div class="scene"><p>Cena 2 · O problema</p>
+          <div class="scene"><p id="sc2">Cena 2 · O problema</p>
             <input type="text" id="c2r" aria-label="Rótulo da cena 2"><input type="text" id="c2t" aria-label="Problema da cena 2"><input type="text" id="c2a" aria-label="Apoio da cena 2"></div>
-          <div class="scene"><p>Cena 3 · Por que acontece</p>
+          <div class="scene"><p id="sc3">Cena 3 · Por que acontece</p>
             <input type="text" id="c3r" aria-label="Rótulo da cena 3"><input type="text" id="c3t" aria-label="Frase da cena 3"><input type="text" id="c3a" aria-label="Explicação da cena 3"></div>
-          <div class="scene"><p>Cena 4 · Solução em 3 passos</p>
+          <div class="scene"><p id="sc4">Cena 4 · Solução em 3 passos</p>
             <input type="text" id="c4r" aria-label="Rótulo da cena 4"><input type="text" id="c4t" aria-label="Título da cena 4">
             <input type="text" id="p1" aria-label="Passo 1"><input type="text" id="p2" aria-label="Passo 2"><input type="text" id="p3" aria-label="Passo 3"></div>
-          <div class="scene"><p>Cena 5 · Fechamento do projeto</p><span class="fixo" id="fechTxt"></span></div>
+          <div class="scene"><p id="sc5">Cena 5 · Fechamento do projeto</p><span class="fixo" id="fechTxt"></span></div>
           <p class="hint"><code>*palavra*</code> fica na cor de destaque. Não use emoji dentro do vídeo.</p>
           <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="salvar" type="button">Salvar roteiro</button><span class="hint" id="salvomsg"></span></div>
         </details>
@@ -242,14 +243,15 @@ details.edit[open] summary::before{content:'–'}
     <h2 id="pTitulo">Projeto</h2>
     <p class="hint">Tudo o que aparece no vídeo e na legenda deste projeto. Cada projeto guarda seus próprios roteiros e fotos.</p>
     <h3>Identidade</h3>
-    <div class="f"><label for="f_nome">Nome do projeto</label><input type="text" id="f_nome" placeholder="Ex.: Salão Bella Vista"></div>
+    <div class="f"><label for="f_estilo">Tipo de conteúdo</label><select id="f_estilo" style="max-width:none;border-radius:var(--r-sm)"><option value="gamer">Games / notícias (gancho, informação, contexto, 3 pontos)</option><option value="negocio">Negócio (problema, por que acontece, solução)</option></select></div>
+    <div class="f"><label for="f_nome">Nome do projeto</label><input type="text" id="f_nome" placeholder="Ex.: Canal GTA 6 Brasil"></div>
     <div class="two">
-      <div class="f"><label for="f_marca">Marca no vídeo</label><input type="text" id="f_marca" placeholder="Ex.: BELLA VISTA"><p class="hint">A última palavra fica na cor de destaque.</p></div>
+      <div class="f"><label for="f_marca">Marca no vídeo</label><input type="text" id="f_marca" placeholder="Ex.: NOME DO CANAL"><p class="hint">A última palavra fica na cor de destaque.</p></div>
       <div class="f"><label for="f_cor">Cor de destaque</label><div class="color"><input type="color" id="f_cor" value="#D4FF1F"><input type="text" id="f_corTxt" value="#D4FF1F" aria-label="Código da cor"></div></div>
     </div>
     <div class="f"><label for="f_rodape">Rodapé (aparece em todas as cenas)</label><input type="text" id="f_rodape" placeholder="Ex.: @seuperfil • Sua cidade"></div>
     <h3>Para a IA</h3>
-    <div class="f"><label for="f_ctx">Sobre o negócio</label><textarea id="f_ctx" style="min-height:120px" placeholder="O que vende, para quem, diferencial, tom de voz e o que a IA não pode dizer (preço, promessa, etc.)."></textarea></div>
+    <div class="f"><label for="f_ctx">Sobre o negócio</label><textarea id="f_ctx" style="min-height:120px" placeholder="Sobre a página: assunto, público, tom e o que a IA não pode dizer."></textarea></div>
     <h3>Cena 5 · Fechamento</h3>
     <div class="f"><label for="f_ft">Frase principal</label><input type="text" id="f_ft" placeholder="Ex.: Na Bella Vista você é atendida *sem pressa*"></div>
     <div class="two">
@@ -262,7 +264,8 @@ details.edit[open] summary::before{content:'–'}
     <div class="f"><label for="f_cta">Chamada final</label><input type="text" id="f_cta" placeholder="Ex.: Quer saber mais? Comenta QUERO 👇"></div>
     <div class="f"><label for="f_tags">Hashtags padrão</label><input type="text" id="f_tags" placeholder="#exemplo #outra"></div>
     <h3>Fotos</h3>
-    <label class="switch" style="margin:0"><input type="checkbox" id="f_padrao" checked><span aria-hidden="true"></span>Incluir as 20 fotos padrão</label>
+    <label class="switch" style="margin:0"><input type="checkbox" id="f_padrao"><span aria-hidden="true"></span>Incluir as 20 fotos padrão (escritório e sala de aula)</label>
+    <p class="hint">Sem fotos, o vídeo usa o fundo neon animado. Use só imagens que você pode publicar.</p>
     <div class="pfotos" id="f_fotos"></div>
     <label class="upl" id="f_upl"><input type="file" id="f_file" accept="image/*" multiple>+ Enviar fotos do projeto (ficam no formato vertical)</label>
     <p class="hint" id="f_fmsg"></p>

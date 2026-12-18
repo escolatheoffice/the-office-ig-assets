@@ -3,17 +3,16 @@ const $ = id => document.getElementById(id);
 const W = 1080, H = 1920, D = 3.4, N = 5, T = D * N, BG = '#060706';
 const TIT = "'Unbounded','Arial Black',sans-serif", TXT = "'Figtree',system-ui,sans-serif";
 const FOTOS_PADRAO = Array.from({ length: 20 }, (_, i) => `reels-img/${String(i + 1).padStart(2, '0')}.jpg`);
-const ROTEIROS_OFFICE = __ROTEIROS__;
 const CAMPOS = ['c1r', 'c1t', 'c1a', 'c2r', 'c2t', 'c2a', 'c3r', 'c3t', 'c3a', 'c4r', 'c4t', 'p1', 'p2', 'p3'];
-const OFFICE = { id: 'the-office', nome: 'The Office (escola)', marca: 'THE OFFICE', cor: '#D4FF1F',
-  rodape: '@escolatheoffice • Arujá e Itaquaquecetuba',
-  contexto: 'Escola presencial com inauguração em 2027. Cursos de campanhas de tráfego pago no Meta Ads e criação de sites com IA para empresas. Público: lojas, microempreendedores e empresas de Arujá e Itaquaquecetuba e pessoas que querem aprender marketing digital na prática. Diferencial: turmas pequenas e professor ao lado do aluno. Não informar preço, quantidade de aulas nem data exata de inauguração.',
-  fech: { titulo: 'Na The Office você aprende isso *na prática*', apoio: 'Meta Ads + Sites com IA', apoio2: 'Escola presencial • Inauguração em 2027', cta: 'Comenta EU QUERO' },
-  sobre: 'Na The Office você aprende tráfego pago no Meta Ads e criação de sites com IA na prática. É uma escola presencial, com turmas pequenas e professor ao seu lado. Inauguração em 2027, para Arujá e Itaquaquecetuba.',
-  cta: 'Quer entrar na lista de interessados? Comenta EU QUERO 👇',
-  tags: '#MetaAds #TrafegoPago #MarketingDigital #Aruja #Itaquaquecetuba #Microempreendedor #LojaOnline #SitesComIA',
-  padrao: true, fotos: [] };
-const NOVO = { nome: '', marca: '', cor: '#D4FF1F', rodape: '', contexto: '', fech: { titulo: '', apoio: '', apoio2: '', cta: 'Chama no direct' }, sobre: '', cta: 'Quer saber mais? Comenta QUERO 👇', tags: '', padrao: true, fotos: [] };
+const GTA = { id: 'gta6', estilo: 'gamer', nome: 'GTA 6', marca: 'SEU CANAL', cor: '#FF3EA5',
+  rodape: '@seuperfil • Notícias de GTA 6',
+  contexto: 'Página de fã sobre GTA 6 (Grand Theft Auto VI, da Rockstar Games). Conteúdo: notícias, trailers, teorias, curiosidades e comparações. Público: jogadores brasileiros. Tom animado e direto. Não é página oficial: nunca falar como se fosse a Rockstar. Não inventar data de lançamento, preço, recursos do jogo ou vazamentos.',
+  fech: { titulo: 'Quer mais de *GTA 6*?', apoio: 'Notícias, teorias e curiosidades', apoio2: 'Página de fã • Não oficial', cta: 'Segue o perfil' },
+  sobre: 'Aqui você acompanha tudo sobre GTA 6: notícias, teorias e curiosidades. Página de fã, sem ligação com a Rockstar Games.',
+  cta: 'E aí, o que você achou? Comenta aqui 👇',
+  tags: '#GTA6 #GTAVI #GrandTheftAuto #RockstarGames #Games #Gamer #PS5 #XboxSeriesX',
+  padrao: false, fotos: [] };
+const NOVO = { estilo: 'gamer', nome: '', marca: '', cor: '#D4FF1F', rodape: '', contexto: '', fech: { titulo: '', apoio: '', apoio2: '', cta: 'Chama no direct' }, sobre: '', cta: 'Quer saber mais? Comenta QUERO 👇', tags: '', padrao: false, fotos: [] };
 const cv = $('cv'), ctx = cv.getContext('2d');
 const clamp = x => Math.max(0, Math.min(1, x));
 const eo = p => 1 - Math.pow(1 - p, 3);
@@ -28,7 +27,7 @@ function mixBranco(c, k){ return '#' + rgb(c).map(v => Math.round(v + (255 - v) 
 
 // ---------- estado ----------
 let db = null, assets = null, sample = null, downloads = null;
-let projetos = [OFFICE], P = OFFICE, roteiros = [], atual = null, desejado = null;
+let projetos = [GTA], P = GTA, roteiros = [], atual = null, desejado = null;
 let ACC = P.cor, CLARO = mixBranco(ACC, .55), ONACC = lum(ACC) > .45 ? BG : '#ffffff';
 function aplicarCor(){
   ACC = corValida(P.cor); CLARO = mixBranco(ACC, .55); ONACC = lum(ACC) > .45 ? BG : '#ffffff';
@@ -148,11 +147,35 @@ function fundo(idx, lt){
     let g = ctx.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, 'rgba(6,7,6,.75)'); g.addColorStop(1, 'rgba(6,7,6,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 560);
     g = ctx.createLinearGradient(0, 1250, 0, H); g.addColorStop(0, 'rgba(6,7,6,0)'); g.addColorStop(1, 'rgba(6,7,6,.92)'); ctx.fillStyle = g; ctx.fillRect(0, 1250, W, H - 1250);
     g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(6,7,6,.35)'); g.addColorStop(.75, 'rgba(6,7,6,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  } else if (gamer()){
+    neon(idx, lt);
   } else {
     ctx.strokeStyle = rgba(ACC, .0225); ctx.lineWidth = 2; ctx.beginPath();
     for (let x = 1; x < W; x += 90){ ctx.moveTo(x, 0); ctx.lineTo(x, H); } for (let y = 1; y < H; y += 90){ ctx.moveTo(0, y); ctx.lineTo(W, y); } ctx.stroke();
   }
   const g = ctx.createRadialGradient(910, 170, 0, 910, 170, 550); g.addColorStop(0, rgba(ACC, .16)); g.addColorStop(.65, rgba(ACC, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+const STARS = Array.from({ length: 90 }, (_, i) => ({ x: (i * 397) % W, y: (i * 241) % 900, r: 1 + (i % 3), a: .25 + (i % 5) / 10 }));
+function neon(idx, lt){
+  const t = idx * D + lt, hz = 1180;
+  let g = ctx.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, '#0d0221'); g.addColorStop(.45, '#2a0845'); g.addColorStop(.8, '#6b1b66'); g.addColorStop(1, rgba(ACC, .9));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, hz);
+  STARS.forEach(s => { ctx.globalAlpha = s.a * (.6 + .4 * Math.sin(t * 2 + s.x)); ctx.fillStyle = '#fff'; ctx.fillRect(s.x, s.y, s.r, s.r); }); ctx.globalAlpha = 1;
+  const sy = hz - 60 + Math.sin(t * .5) * 6, sr = 300;
+  ctx.save(); ctx.beginPath(); ctx.arc(540, sy, sr, Math.PI, 0); ctx.closePath(); ctx.clip();
+  g = ctx.createLinearGradient(0, sy - sr, 0, sy); g.addColorStop(0, '#ffd36b'); g.addColorStop(.55, '#ff7b54'); g.addColorStop(1, ACC); ctx.fillStyle = g; ctx.fillRect(240, sy - sr, 600, sr);
+  ctx.fillStyle = '#2a0845'; for (let i = 0; i < 7; i++){ const yy = sy - 150 + i * 26 + ((t * 18) % 26), hh = 4 + i * 2.2; ctx.fillRect(240, yy, 600, hh); }
+  ctx.restore();
+  ctx.save(); ctx.shadowColor = rgba(ACC, .9); ctx.shadowBlur = 60; ctx.fillStyle = rgba(ACC, .2); ctx.beginPath(); ctx.arc(540, sy, sr + 10, Math.PI, 0); ctx.fill(); ctx.restore();
+  g = ctx.createLinearGradient(0, hz, 0, H); g.addColorStop(0, '#1a0530'); g.addColorStop(1, '#05010c'); ctx.fillStyle = g; ctx.fillRect(0, hz, W, H - hz);
+  ctx.strokeStyle = rgba(ACC, .55); ctx.lineWidth = 3; ctx.beginPath();
+  for (let i = -12; i <= 12; i++){ ctx.moveTo(540 + i * 40, hz); ctx.lineTo(540 + i * 260, H); }
+  const off = (t * .6) % 1;
+  for (let k = 0; k < 14; k++){ const p = (k + off) / 14, y = hz + (H - hz) * p * p; ctx.moveTo(0, y); ctx.lineTo(W, y); }
+  ctx.stroke();
+  ctx.fillStyle = rgba(ACC, .9); ctx.fillRect(0, hz - 2, W, 4);
+  ctx.fillStyle = 'rgba(6,2,14,.48)'; ctx.fillRect(0, 0, W, H);
+  g = ctx.createLinearGradient(0, 0, 0, 600); g.addColorStop(0, 'rgba(6,2,14,.6)'); g.addColorStop(1, 'rgba(6,2,14,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 600);
 }
 function marca(){
   const txt = semEmoji(P.marca || P.nome || '').toUpperCase(); if (!txt) return;
@@ -176,7 +199,7 @@ function render(t){
   ctx.lineWidth = 13; ctx.beginPath(); ctx.moveTo(0, 37); ctx.lineTo(0, -35); ctx.moveTo(-31, -5); ctx.lineTo(0, -36); ctx.lineTo(31, -5); ctx.stroke(); ctx.restore();
   const c = S[idx], out = idx === N - 1 ? 0 : clamp((lt - (D - .28)) / .28);
   ctx.save(); ctx.globalAlpha = 1 - out; ctx.translate(0, -50 * eo(out));
-  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = usarFotos() ? 24 : 0;
+  ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = usarFotos() || gamer() ? 24 : 0;
   if (c.rot){
     const p = eo(clamp(lt / .35)); ctx.save(); ctx.globalAlpha *= p; ctx.translate(-40 * (1 - p), 0);
     ctx.fillStyle = ACC; ctx.beginPath(); ctx.roundRect(90, 427, 46, 6, 3); ctx.fill();
@@ -241,26 +264,21 @@ function preencher(campos, leg, tags, id){
   $('leg').value = leg || ''; $('tags').value = tags != null ? tags : (P.tags || '');
   atual = id || null; marcarChips(); layout(); rascunho(); contar(); setPlay(true); t0 = performance.now();
 }
-function deOffice(r){
-  const v = [...r.c[0], ...r.c[1], ...r.c[2], r.passos[0], r.passos[1], ...r.passos[2]], c = {}; CAMPOS.forEach((k, i) => c[k] = v[i] || '');
-  preencher(c, legenda(r.c[0][1], r.emoji, r.p1, r.p2), P.tags, r.id);
-}
 function chip(id, nome, fn, box){
   const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.id = id; b.textContent = nome; b.onclick = fn; box.append(b);
 }
-function marcarChips(){ document.querySelectorAll('.chip').forEach(b => b.classList.toggle('on', b.dataset.id === atual)); }
+function marcarChips(){ document.querySelectorAll('#lista .chip, #meus .chip').forEach(b => b.classList.toggle('on', b.dataset.id === atual)); }
 function listarRoteiros(){
   $('lista').textContent = ''; $('meus').textContent = '';
-  if (P.id === 'the-office') ROTEIROS_OFFICE.forEach(r => chip(r.id, r.nome, () => deOffice(r), $('lista')));
   const meus = roteiros.filter(r => r.projeto === P.id);
   if (meus.length){ const t = document.createElement('p'); t.className = 'tit'; t.textContent = 'Salvos neste projeto'; $('meus').append(t);
     meus.forEach(r => chip(r.id, r.nome, () => preencher(r.campos, r.legenda, r.tags, r.id), $('meus'))); }
-  $('semRoteiros').hidden = !!(meus.length || P.id === 'the-office');
-  $('aleatorio').hidden = !(meus.length || P.id === 'the-office');
+  $('semRoteiros').hidden = !!meus.length;
+  $('aleatorio').hidden = !meus.length;
   marcarChips();
 }
 $('aleatorio').onclick = () => {
-  const ops = [...(P.id === 'the-office' ? ROTEIROS_OFFICE.map(r => () => deOffice(r)) : []), ...roteiros.filter(r => r.projeto === P.id).map(r => () => preencher(r.campos, r.legenda, r.tags, r.id))];
+  const ops = [...roteiros.filter(r => r.projeto === P.id).map(r => () => preencher(r.campos, r.legenda, r.tags, r.id))];
   if (ops.length) ops[Math.floor(Math.random() * ops.length)]();
 };
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => modo(b.dataset.m));
@@ -271,7 +289,14 @@ function modo(m){
 function rascunho(){ const o = { atual, leg: $('leg').value, tags: $('tags').value }; CAMPOS.forEach(k => o[k] = $(k).value); store.set('est-rasc-' + P.id, JSON.stringify(o)); }
 function contar(){ const n = ($('leg').value + '\n\n' + $('tags').value).length; $('cnt').textContent = `${n}/2200`; $('cnt').style.color = n > 2200 ? 'var(--danger)' : ''; }
 [...CAMPOS, 'leg', 'tags'].forEach(k => $(k).addEventListener('input', () => { if (CAMPOS.includes(k)){ atual = null; marcarChips(); if (!recording) layout(); } rascunho(); contar(); }));
+const ROT = {
+  gamer: ['Cena 1 · Gancho', 'Cena 2 · A informação', 'Cena 3 · Contexto / por que importa', 'Cena 4 · 3 pontos', 'Cena 5 · Fechamento do projeto'],
+  negocio: ['Cena 1 · Gancho (pergunta)', 'Cena 2 · O problema', 'Cena 3 · Por que acontece', 'Cena 4 · Solução em 3 passos', 'Cena 5 · Fechamento do projeto'] };
+const gamer = () => (P.estilo || 'gamer') === 'gamer';
+function rotulos(){ ROT[gamer() ? 'gamer' : 'negocio'].forEach((t, i) => { const el = $('sc' + (i + 1)); if (el) el.textContent = t; }); $('formatos').hidden = !gamer(); }
 function vazio(){
+  if (gamer()) return { c1r: 'GTA 6', c1t: 'Escreva aqui o *gancho*', c1a: 'Ou peça para a IA escrever', c2r: 'NOTÍCIA', c2t: 'A informação *principal*', c2a: 'Em uma frase curta',
+    c3r: 'O QUE MUDA', c3t: 'Por que isso importa', c3a: 'Uma ou duas frases simples.', c4r: 'FIQUE DE OLHO', c4t: '*3 pontos* para observar', p1: 'Primeiro ponto', p2: 'Segundo ponto', p3: 'Terceiro ponto' };
   const c = {}; CAMPOS.forEach(k => c[k] = '');
   Object.assign(c, { c1r: 'PARA VOCÊ', c1t: 'Escreva aqui a *pergunta* do gancho', c1a: 'Ou peça para a IA escrever', c2r: 'O PROBLEMA', c2t: 'O erro *mais comum*', c2a: 'Em uma frase curta',
     c3r: 'POR QUE ACONTECE', c3t: 'Explique de forma simples', c3a: 'Uma ou duas frases, sem jargão.', c4r: 'FAÇA HOJE', c4t: 'A solução em *3 passos*', p1: 'Primeiro passo', p2: 'Segundo passo', p3: 'Terceiro passo' });
@@ -301,10 +326,10 @@ function preencherSelect(){
 }
 function trocarProjeto(id){
   P = projetos.find(p => p.id === id) || projetos[0]; store.set('est-projeto', P.id);
-  aplicarCor(); $('projNome').textContent = P.nome || 'Projeto'; preencherSelect(); listarRoteiros(); sortearFotos();
+  aplicarCor(); rotulos(); $('projNome').textContent = P.nome || 'Projeto'; preencherSelect(); listarRoteiros(); sortearFotos();
+  $('fotos').checked = pool().length > 0;
   let r = null; try { r = JSON.parse(store.get('est-rasc-' + P.id) || 'null'); } catch(e){}
   if (r && r.c1t){ const c = {}; CAMPOS.forEach(k => c[k] = r[k]); preencher(c, r.leg, r.tags, r.atual); }
-  else if (P.id === 'the-office') deOffice(ROTEIROS_OFFICE[0]);
   else { preencher(vazio(), legenda('Escreva aqui a pergunta do gancho', '👇', '', ''), P.tags, null); modo('ia'); }
 }
 $('projeto').onchange = () => { desejado = null; trocarProjeto($('projeto').value); };
@@ -318,9 +343,10 @@ function abrir(p, novo){
   $('f_nome').value = d.nome || ''; $('f_marca').value = d.marca || ''; $('f_rodape').value = d.rodape || ''; $('f_ctx').value = d.contexto || '';
   $('f_ft').value = d.fech.titulo || ''; $('f_fa').value = d.fech.apoio || ''; $('f_fa2').value = d.fech.apoio2 || ''; $('f_fc').value = d.fech.cta || '';
   $('f_sobre').value = d.sobre || ''; $('f_cta').value = d.cta || ''; $('f_tags').value = d.tags || '';
+  $('f_estilo').value = d.estilo || 'gamer';
   $('f_cor').value = corValida(d.cor); $('f_corTxt').value = corValida(d.cor); $('f_padrao').checked = d.padrao !== false;
   fotosEdit = [...(d.fotos || [])]; pfotos();
-  $('f_del').hidden = novo || p.id === 'the-office'; $('f_msg').textContent = ''; $('f_fmsg').textContent = '';
+  $('f_del').hidden = novo || p.id === 'gta6'; $('f_msg').textContent = ''; $('f_fmsg').textContent = '';
   $('f_upl').hidden = !assets; if (!assets) $('f_fmsg').textContent = 'Envio de fotos disponível só para quem pode editar esta página, com ela aberta no claude.ai.';
   $('drawer').hidden = false; $('drawer').firstElementChild.scrollTop = 0; $('f_nome').focus({ preventScroll: true });
 }
@@ -361,7 +387,7 @@ $('f_file').onchange = async e => {
 };
 $('f_save').onclick = async () => {
   const nome = $('f_nome').value.trim(); if (!nome){ $('f_msg').textContent = 'Dê um nome ao projeto.'; $('f_nome').focus(); return; }
-  const dados = { nome: nome.slice(0, 60), marca: $('f_marca').value.trim().slice(0, 40) || nome.slice(0, 40), rodape: $('f_rodape').value.trim().slice(0, 80),
+  const dados = { estilo: $('f_estilo').value === 'negocio' ? 'negocio' : 'gamer', nome: nome.slice(0, 60), marca: $('f_marca').value.trim().slice(0, 40) || nome.slice(0, 40), rodape: $('f_rodape').value.trim().slice(0, 80),
     cor: corValida($('f_corTxt').value), contexto: $('f_ctx').value.trim().slice(0, 1500),
     fech: { titulo: $('f_ft').value.trim().slice(0, 80), apoio: $('f_fa').value.trim().slice(0, 60), apoio2: $('f_fa2').value.trim().slice(0, 70), cta: $('f_fc').value.trim().slice(0, 30) },
     sobre: $('f_sobre').value.trim().slice(0, 600), cta: $('f_cta').value.trim().slice(0, 140), tags: $('f_tags').value.trim().slice(0, 400),
@@ -397,8 +423,8 @@ if (window.claude && window.claude.use){
   window.claude.use('db').then(d => {
     db = d; if (!d) return;
     d.collection('projetos').onSnapshot(snap => {
-      const lista = snap.docs.map(x => ({ id: x.id, ...x.data() })).filter(valido).sort((a, b) => (a.id === 'the-office' ? -1 : b.id === 'the-office' ? 1 : (a.nome || '').localeCompare(b.nome || '')));
-      if (!lista.find(p => p.id === 'the-office')) lista.unshift(OFFICE);
+      const lista = snap.docs.map(x => ({ id: x.id, ...x.data() })).filter(valido).sort((a, b) => (a.id === 'gta6' ? -1 : b.id === 'gta6' ? 1 : (a.nome || '').localeCompare(b.nome || '')));
+      if (!lista.find(p => p.id === 'gta6')) lista.unshift(GTA);
       projetos = lista; const alvo = projetos.find(p => p.id === P.id) || projetos[0];
       if (desejado && P.id !== desejado && projetos.find(p => p.id === desejado) && !recording){ const d = desejado; desejado = null; trocarProjeto(d); return; }
       if (!recording && $('drawer').hidden){ P = alvo; aplicarCor(); layout(); }
@@ -420,7 +446,31 @@ $('salvar').onclick = async () => {
   catch(e){ $('salvomsg').textContent = e && e.code === 'quota_exceeded' ? 'O banco de dados está cheio.' : 'Não consegui salvar agora.'; }
 };
 
-const PROMPT = tema => `Você escreve roteiros de Reels de 5 cenas para o negócio "${P.nome}".
+const FORMATOS = { noticia: 'Notícia: explique uma novidade de forma clara e empolgante.', teoria: 'Teoria: apresente uma teoria dos fãs, deixando claro que é teoria.',
+  curiosidade: 'Curiosidade: mostre detalhes que pouca gente percebeu.', top3: 'Top 3: liste os 3 pontos mais importantes sobre o tema.',
+  comparacao: 'Comparação: compare com o jogo anterior (GTA 5) ou com outro jogo, com base no que foi informado.', enquete: 'Opinião: provoque o público a escolher um lado e comentar.' };
+let formato = 'noticia';
+document.querySelectorAll('#formatos .chip').forEach(b => b.onclick = () => { formato = b.dataset.f; document.querySelectorAll('#formatos .chip').forEach(x => x.classList.toggle('on', x === b)); });
+const PROMPT_GAMER = tema => `Você escreve roteiros de Reels de 5 cenas para a página de fã "${P.nome}".
+Sobre a página: ${P.contexto || 'página de fã de games'}.
+Formato: ${FORMATOS[formato]}
+Tema e informações fornecidas pelo usuário: ${tema}
+
+IMPORTANTE: você não conhece as notícias mais recentes. Use SOMENTE os fatos que estão no tema acima. Não invente datas, preços, nomes de personagens, locais, recursos do jogo, números ou vazamentos. O que não estiver confirmado no tema, apresente como teoria, rumor ou pergunta. Nunca fale como se a página fosse oficial ou fosse a Rockstar.
+
+Escreva as cenas 1 a 4 (a cena 5 é o fechamento fixo):
+1. Gancho forte: pergunta ou frase de impacto (máx. 60 caracteres) + apoio curto (máx. 40).
+2. A informação principal (máx. 45) + apoio (máx. 50).
+3. Contexto ou por que isso importa: frase (máx. 45) + explicação (máx. 90).
+4. Título (máx. 40) + exatamente 3 pontos curtos (máx. 55 caracteres cada).
+Rótulos curtos em maiúsculas por cena (ex.: GTA 6, NOTÍCIA, TEORIA, O QUE MUDA, FIQUE DE OLHO).
+Marque entre *asteriscos* 1 a 3 palavras de destaque em cada título.
+Regras: português do Brasil, tom animado e direto, frases curtas, NÃO use emoji nas cenas.
+Escreva também 2 parágrafos curtos para a legenda (p1 resume a informação; p2 puxa conversa com uma pergunta para os comentários) e 1 emoji que combine com o gancho.
+
+Responda só com JSON: {"c1":{"rotulo":"","titulo":"","apoio":""},"c2":{"rotulo":"","titulo":"","apoio":""},"c3":{"rotulo":"","titulo":"","apoio":""},"c4":{"rotulo":"","titulo":"","passos":["","",""]},"p1":"","p2":"","emoji":""}`;
+const PROMPT = tema => gamer() ? PROMPT_GAMER(tema) : PROMPT_NEGOCIO(tema);
+const PROMPT_NEGOCIO = tema => `Você escreve roteiros de Reels de 5 cenas para o negócio "${P.nome}".
 Sobre o negócio (use isto, não invente nada além disto): ${P.contexto || 'não informado; seja genérico e útil'}.
 
 Tema deste Reels: ${tema}
@@ -447,7 +497,7 @@ $('ia').onclick = async () => {
     const g = (o, k) => semEmoji(o && o[k]).slice(0, 140), c4 = r.c4 || {};
     const ps = (Array.isArray(c4.passos) ? c4.passos : []).map(p => semEmoji(p).replace(/^\d+[.)-]\s*/, '').slice(0, 120));
     const c = {}; ['c1', 'c2', 'c3'].forEach(k => { c[k + 'r'] = g(r[k], 'rotulo').toUpperCase(); c[k + 't'] = g(r[k], 'titulo'); c[k + 'a'] = g(r[k], 'apoio'); });
-    Object.assign(c, { c4r: g(c4, 'rotulo').toUpperCase() || 'FAÇA HOJE', c4t: g(c4, 'titulo'), p1: ps[0] || '', p2: ps[1] || '', p3: ps[2] || '' });
+    Object.assign(c, { c4r: g(c4, 'rotulo').toUpperCase() || (gamer() ? 'FIQUE DE OLHO' : 'FAÇA HOJE'), c4t: g(c4, 'titulo'), p1: ps[0] || '', p2: ps[1] || '', p3: ps[2] || '' });
     if (!c.c1t) throw { code: 'vazio' };
     preencher(c, legenda(c.c1t, String(r.emoji || '👇').slice(0, 4), String(r.p1 || '').trim().slice(0, 600), String(r.p2 || '').trim().slice(0, 600)), P.tags, null);
     $('iamsg').textContent = 'Pronto. Confira a prévia; ajuste os textos em "Ver e editar os textos das cenas" e salve se gostar.';
@@ -504,7 +554,7 @@ $('pngs').onclick = async () => {
 
 // ---------- inicio ----------
 preencherSelect();
-desejado = store.get('est-projeto'); trocarProjeto(desejado || 'the-office'); if (P.id === desejado) desejado = null;
+desejado = store.get('est-projeto'); trocarProjeto(desejado || 'gta6'); if (P.id === desejado) desejado = null;
 const fontes = document.fonts ? Promise.all([document.fonts.load(`800 82px Unbounded`), document.fonts.load(`700 50px Figtree`), document.fonts.load(`800 38px Figtree`)]).catch(() => {}) : Promise.resolve();
 fontes.then(layout);
 requestAnimationFrame(loop);
