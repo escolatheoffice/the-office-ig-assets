@@ -1,0 +1,280 @@
+<title>Estúdio de Reels</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800;900&family=Figtree:wght@500;600;700;800&display=swap">
+<style>
+/* Layout: barra fixa (projeto) + coluna de 3 passos + prévia fixa ao lado; no celular a prévia sobe. Visual escuro único. */
+:root{
+  --bg:#070807;--card:#101310;--card2:#161a16;--glass:rgba(20,24,20,.66);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
+  --acc:#D4FF1F;--acc-soft:rgba(212,255,31,.12);--on-acc:#060706;--text:#F2F5EE;--mut:#93998F;--danger:#ff7a6e;
+  --r-lg:20px;--r-md:14px;--r-sm:10px;--ease:cubic-bezier(.2,.7,.2,1);--dur:180ms;
+  --f-tit:'Unbounded','Arial Black',sans-serif;--f-txt:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--text)}
+body{font:15px/1.45 var(--f-txt);background:radial-gradient(1200px 600px at 100% -10%,var(--acc-soft),transparent 60%),var(--bg);min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:31;background:var(--bg)}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:rgba(7,8,7,.74);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.brand i{width:34px;height:34px;border-radius:10px;background:var(--acc);display:grid;place-items:center;flex:none}
+.brand i svg{width:18px;height:18px}
+.brand b{font:800 17px var(--f-tit);letter-spacing:-.02em;white-space:nowrap}
+.proj{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.proj label{font-size:12px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+select{background:var(--card2);color:var(--text);border:1px solid var(--line2);border-radius:999px;padding:9px 14px;font:700 14px var(--f-txt);max-width:240px}
+select:focus{outline:none;border-color:var(--acc)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:26px 0 20px}
+.eyebrow{margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+h1{margin:0;font:800 30px/1.1 var(--f-tit);letter-spacing:-.02em;text-wrap:balance}
+.sub{margin:8px 0 0;color:var(--mut);max-width:56ch}
+.steps{display:flex;gap:6px;list-style:none;margin:0;padding:6px;border-radius:999px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.steps li{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;font-size:13px;font-weight:700;color:var(--mut)}
+.steps b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--card2);color:var(--text);font-size:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:24px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;min-width:0}
+.card>header{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+.card h2{margin:0;font-size:17px;font-weight:800}
+.n{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:900;font-size:14px;flex:none}
+.seg{display:inline-flex;padding:4px;gap:4px;border-radius:999px;background:var(--card2);border:1px solid var(--line);margin-bottom:14px;flex-wrap:wrap;max-width:100%}
+.seg button{border:0;background:transparent;color:var(--mut);font:700 14px var(--f-txt);padding:8px 16px;border-radius:999px;cursor:pointer;transition:background var(--dur) var(--ease),color var(--dur) var(--ease)}
+.seg button.on{background:var(--text);color:#000}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chips:empty{display:none}
+.chips .tit{width:100%;font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin:4px 0 0}
+.chip{border:1px solid var(--line2);background:var(--card2);color:var(--text);font:600 14px var(--f-txt);padding:9px 14px;border-radius:999px;cursor:pointer;transition:border-color var(--dur) var(--ease)}
+.chip:hover{border-color:var(--acc)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.empty{color:var(--mut);font-size:14px;margin:0 0 12px;padding:14px;border:1px dashed var(--line2);border-radius:var(--r-md)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>input{flex:1 1 240px}
+input[type=text],textarea{width:100%;background:var(--bg);border:1px solid var(--line2);color:var(--text);border-radius:var(--r-sm);padding:11px 13px;font:15px/1.4 var(--f-txt);margin:0}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+textarea{min-height:200px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--acc);background:var(--acc);color:var(--on-acc);border-radius:999px;padding:11px 18px;font:800 14px var(--f-txt);cursor:pointer;transition:transform var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--line2)}
+.btn.ghost:hover{border-color:var(--acc)}
+.btn.sm{padding:8px 14px;font-size:13px}
+.btn.big{padding:14px 24px;font-size:16px}
+.btn.ok{background:var(--text);border-color:var(--text);color:#000}
+.btn.danger{color:var(--danger);border-color:rgba(255,122,110,.4);background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible,.icon:focus-visible,.thumb:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hint{margin:8px 0 0;color:var(--mut);font-size:13px;line-height:1.45}
+.row .hint{margin:0}
+.hint code{color:var(--acc);background:var(--card2);padding:1px 5px;border-radius:5px}
+details.edit{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+details.edit summary{cursor:pointer;font-weight:700;font-size:14px;padding:4px 0;list-style:none}
+details.edit summary::-webkit-details-marker{display:none}
+details.edit summary::before{content:'+';display:inline-grid;place-items:center;width:20px;height:20px;margin-right:8px;border-radius:50%;background:var(--card2);color:var(--acc);font-weight:900}
+details.edit[open] summary::before{content:'–'}
+.scene{display:grid;gap:8px;margin-top:14px}
+.scene p{margin:0;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.fixo{font-size:14px;color:var(--mut);line-height:1.5}
+.switch{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;cursor:pointer}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch span{position:relative;width:44px;height:26px;border-radius:999px;background:var(--card2);border:1px solid var(--line2)}
+.switch span::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--mut);transition:transform var(--dur) var(--ease)}
+.switch input:checked+span{background:var(--acc-soft);border-color:var(--acc)}
+.switch input:checked+span::after{transform:translateX(18px);background:var(--acc)}
+.switch input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.thumbs.off{opacity:.35;pointer-events:none}
+.thumb{position:relative;aspect-ratio:9/16;border-radius:var(--r-sm);overflow:hidden;border:1px solid var(--line2);padding:0;background:var(--card2);cursor:pointer;max-width:100%}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb span{position:absolute;left:6px;bottom:6px;font:800 11px var(--f-txt);background:rgba(6,7,6,.78);color:var(--text);padding:2px 7px;border-radius:999px}
+.bar{height:8px;background:var(--card2);border-radius:9px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.res{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;margin-top:14px;padding:12px;border-radius:var(--r-md);background:var(--card2)}
+.res video{width:100%;border-radius:var(--r-sm);background:#000;display:block}
+.lbl{display:flex;justify-content:space-between;margin:18px 0 6px;font-size:13px;font-weight:700}
+.lbl span{color:var(--mut);font-weight:600}
+.copy{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.stage{position:sticky;top:84px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px;border-radius:24px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.phone{position:relative;width:min(320px,80vw);max-width:100%;aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 0 0 6px #1b1e1b}
+.phone canvas{width:100%;height:100%;display:block}
+.rec{position:absolute;top:10px;left:10px;background:#e5322d;color:#fff;font:700 12px var(--f-txt);padding:4px 10px;border-radius:999px}
+.ctl{display:flex;gap:10px;align-items:center;width:min(320px,80vw);max-width:100%}
+.ctl input{flex:1;min-width:0;accent-color:var(--acc)}
+.ctl span{font-size:12px;color:var(--mut);min-width:70px;text-align:right;font-variant-numeric:tabular-nums}
+.icon{width:36px;height:36px;flex:none;border-radius:50%;border:1px solid var(--line2);background:var(--card2);color:var(--text);cursor:pointer}
+.jump{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.jump button{border:1px solid var(--line2);background:transparent;color:var(--mut);border-radius:999px;padding:5px 10px;font:700 12px var(--f-txt);cursor:pointer}
+.jump button.on{border-color:var(--acc);color:var(--acc)}
+/* painel do projeto */
+.drawer{position:fixed;inset:0;z-index:50;display:flex;justify-content:flex-end;background:rgba(0,0,0,.55)}
+.drawer[hidden]{display:none}
+.panel{width:min(560px,100%);height:100%;overflow:auto;background:var(--card);border-left:1px solid var(--line2);padding:22px max(20px,env(safe-area-inset-right,0px)) calc(22px + env(safe-area-inset-bottom,0px)) 20px;padding-top:calc(22px + env(safe-area-inset-top,0px))}
+.panel h2{margin:0 0 4px;font:800 22px var(--f-tit)}
+.panel h3{margin:22px 0 8px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.f{display:grid;gap:6px;margin-top:12px}
+.f label{font-size:13px;font-weight:700}
+.f .hint{margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.color{display:flex;align-items:center;gap:10px}
+.color input[type=color]{width:46px;height:40px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);padding:3px;cursor:pointer}
+.pfotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-top:10px}
+.pfoto{position:relative;aspect-ratio:9/16;border-radius:8px;overflow:hidden;background:var(--card2)}
+.pfoto img{width:100%;height:100%;object-fit:cover;display:block}
+.pfoto button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(6,7,6,.8);color:#fff;cursor:pointer;font-weight:900}
+.upl{display:flex;align-items:center;justify-content:center;gap:8px;border:1px dashed var(--line2);border-radius:var(--r-md);padding:14px;cursor:pointer;font-weight:700;color:var(--mut)}
+.upl:hover{border-color:var(--acc);color:var(--text)}
+.upl input{position:absolute;opacity:0;width:1px;height:1px}
+.pactions{position:sticky;bottom:calc(-22px - env(safe-area-inset-bottom,0px));display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin:24px -20px 0;padding:14px 20px calc(14px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.stage{order:-1;position:static}h1{font-size:24px}}
+@media (max-width:560px){.card{padding:16px}.res{grid-template-columns:90px minmax(0,1fr)}.steps{display:none}.two{grid-template-columns:1fr}.brand b{font-size:15px}select{max-width:170px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.topbar,.stage,.steps{background:var(--card)}}
+</style>
+
+<div class="topbar"><div class="wrap">
+  <div class="brand"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--on-acc)"><path d="M12 19V5M6 11l6-6 6 6"/></svg></i><b>Estúdio de Reels</b></div>
+  <div class="proj">
+    <label for="projeto">Projeto</label>
+    <select id="projeto"></select>
+    <button class="btn ghost sm" id="editarProj" type="button">Editar projeto</button>
+    <button class="btn sm" id="novoProj" type="button">+ Novo projeto</button>
+  </div>
+</div></div>
+
+<main class="wrap">
+  <div class="head">
+    <div>
+      <p class="eyebrow" id="projNome">Projeto</p>
+      <h1>Criar Reels</h1>
+      <p class="sub">Escolha um roteiro ou peça para a IA escrever um sobre qualquer tema. Confira a prévia, grave e copie a legenda.</p>
+    </div>
+    <ol class="steps" aria-label="Etapas"><li><b>1</b> Roteiro</li><li><b>2</b> Fotos</li><li><b>3</b> Baixar e copiar</li></ol>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <section class="card">
+        <header><span class="n">1</span><h2>Roteiro</h2></header>
+        <div class="seg" role="tablist" aria-label="Origem do roteiro">
+          <button type="button" role="tab" data-m="ia" class="on" aria-selected="true">Escrever com IA</button>
+          <button type="button" role="tab" data-m="prontos" aria-selected="false">Roteiros salvos</button>
+        </div>
+        <div id="iabox">
+          <div class="row">
+            <input type="text" id="tema" placeholder="Tema. Ex.: 3 erros ao escolher um salão de beleza" aria-label="Tema do Reels">
+            <button class="btn" id="ia" type="button">Escrever</button>
+          </div>
+          <p class="hint" id="iamsg">A IA escreve as cenas 1 a 4 e a legenda usando o contexto do projeto. A cena 5 é o fechamento do projeto.</p>
+        </div>
+        <div id="prontos" hidden>
+          <div class="chips" id="lista"></div>
+          <div class="chips" id="meus"></div>
+          <p class="empty" id="semRoteiros" hidden>Este projeto ainda não tem roteiros salvos. Escreva um com a IA ou edite as cenas e clique em "Salvar roteiro".</p>
+          <button class="btn ghost sm" id="aleatorio" type="button">Sortear um roteiro</button>
+        </div>
+
+        <details class="edit" id="edit">
+          <summary>Ver e editar os textos das cenas</summary>
+          <div class="scene"><p>Cena 1 · Gancho (pergunta)</p>
+            <input type="text" id="c1r" aria-label="Rótulo da cena 1"><input type="text" id="c1t" aria-label="Pergunta da cena 1"><input type="text" id="c1a" aria-label="Apoio da cena 1"></div>
+          <div class="scene"><p>Cena 2 · O problema</p>
+            <input type="text" id="c2r" aria-label="Rótulo da cena 2"><input type="text" id="c2t" aria-label="Problema da cena 2"><input type="text" id="c2a" aria-label="Apoio da cena 2"></div>
+          <div class="scene"><p>Cena 3 · Por que acontece</p>
+            <input type="text" id="c3r" aria-label="Rótulo da cena 3"><input type="text" id="c3t" aria-label="Frase da cena 3"><input type="text" id="c3a" aria-label="Explicação da cena 3"></div>
+          <div class="scene"><p>Cena 4 · Solução em 3 passos</p>
+            <input type="text" id="c4r" aria-label="Rótulo da cena 4"><input type="text" id="c4t" aria-label="Título da cena 4">
+            <input type="text" id="p1" aria-label="Passo 1"><input type="text" id="p2" aria-label="Passo 2"><input type="text" id="p3" aria-label="Passo 3"></div>
+          <div class="scene"><p>Cena 5 · Fechamento do projeto</p><span class="fixo" id="fechTxt"></span></div>
+          <p class="hint"><code>*palavra*</code> fica na cor de destaque. Não use emoji dentro do vídeo.</p>
+          <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="salvar" type="button">Salvar roteiro</button><span class="hint" id="salvomsg"></span></div>
+        </details>
+      </section>
+
+      <section class="card">
+        <header><span class="n">2</span><h2>Fotos</h2>
+          <label class="switch"><input type="checkbox" id="fotos" checked><span aria-hidden="true"></span>Usar fotos</label></header>
+        <div class="thumbs" id="thumbs"></div>
+        <div class="row"><button class="btn ghost sm" id="trocar" type="button">Sortear outras fotos</button>
+          <span class="hint" id="fotosInfo">Toque numa foto para trocar só ela.</span></div>
+      </section>
+
+      <section class="card">
+        <header><span class="n">3</span><h2>Baixar e copiar</h2></header>
+        <div class="row">
+          <button class="btn big" id="gen" type="button">Gravar vídeo (17 s)</button>
+          <button class="btn ghost" id="pngs" type="button">Imagens das cenas (.zip)</button>
+        </div>
+        <div class="bar" id="bar" hidden><i></i></div>
+        <p class="hint" id="msg">A gravação leva 17 s. Deixe esta aba aberta e visível.</p>
+        <div class="res" id="res" hidden>
+          <video id="video" controls playsinline></video>
+          <div><button class="btn" id="dl" type="button">Baixar vídeo</button><p class="hint" id="dlmsg"></p></div>
+        </div>
+        <label class="lbl" for="leg">Legenda <span id="cnt">0/2200</span></label>
+        <textarea id="leg"></textarea>
+        <label class="lbl" for="tags">Hashtags</label>
+        <input type="text" id="tags">
+        <div class="copy">
+          <button class="btn" type="button" data-cp="tudo">Copiar tudo</button>
+          <button class="btn ghost" type="button" data-cp="leg">Copiar legenda</button>
+          <button class="btn ghost" type="button" data-cp="tags">Copiar hashtags</button>
+          <button class="btn ghost" type="button" data-cp="cenas">Copiar textos das cenas</button>
+        </div>
+        <p class="hint">"Copiar tudo" leva a legenda com as hashtags, pronta para colar.</p>
+      </section>
+    </div>
+
+    <aside class="stage" aria-label="Prévia">
+      <div class="phone"><canvas id="cv" width="1080" height="1920" aria-label="Prévia do Reels"></canvas><div class="rec" id="rec" hidden>● GRAVANDO</div></div>
+      <div class="ctl">
+        <button class="icon" id="play" type="button" aria-label="Pausar">❚❚</button>
+        <input type="range" id="seek" min="0" max="17" step="0.01" value="0" aria-label="Posição na prévia">
+        <span id="time">0.0 / 17s</span>
+      </div>
+      <div class="jump" id="jump"></div>
+    </aside>
+  </div>
+</main>
+
+<div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="pTitulo">
+  <div class="panel">
+    <h2 id="pTitulo">Projeto</h2>
+    <p class="hint">Tudo o que aparece no vídeo e na legenda deste projeto. Cada projeto guarda seus próprios roteiros e fotos.</p>
+    <h3>Identidade</h3>
+    <div class="f"><label for="f_nome">Nome do projeto</label><input type="text" id="f_nome" placeholder="Ex.: Salão Bella Vista"></div>
+    <div class="two">
+      <div class="f"><label for="f_marca">Marca no vídeo</label><input type="text" id="f_marca" placeholder="Ex.: BELLA VISTA"><p class="hint">A última palavra fica na cor de destaque.</p></div>
+      <div class="f"><label for="f_cor">Cor de destaque</label><div class="color"><input type="color" id="f_cor" value="#D4FF1F"><input type="text" id="f_corTxt" value="#D4FF1F" aria-label="Código da cor"></div></div>
+    </div>
+    <div class="f"><label for="f_rodape">Rodapé (aparece em todas as cenas)</label><input type="text" id="f_rodape" placeholder="Ex.: @seuperfil • Sua cidade"></div>
+    <h3>Para a IA</h3>
+    <div class="f"><label for="f_ctx">Sobre o negócio</label><textarea id="f_ctx" style="min-height:120px" placeholder="O que vende, para quem, diferencial, tom de voz e o que a IA não pode dizer (preço, promessa, etc.)."></textarea></div>
+    <h3>Cena 5 · Fechamento</h3>
+    <div class="f"><label for="f_ft">Frase principal</label><input type="text" id="f_ft" placeholder="Ex.: Na Bella Vista você é atendida *sem pressa*"></div>
+    <div class="two">
+      <div class="f"><label for="f_fa">Apoio</label><input type="text" id="f_fa" placeholder="Ex.: Corte, cor e tratamento"></div>
+      <div class="f"><label for="f_fa2">Apoio 2</label><input type="text" id="f_fa2" placeholder="Ex.: Agende pelo WhatsApp"></div>
+    </div>
+    <div class="f"><label for="f_fc">Botão</label><input type="text" id="f_fc" placeholder="Ex.: Chama no direct"></div>
+    <h3>Legenda</h3>
+    <div class="f"><label for="f_sobre">Parágrafo sobre o negócio</label><textarea id="f_sobre" style="min-height:90px"></textarea></div>
+    <div class="f"><label for="f_cta">Chamada final</label><input type="text" id="f_cta" placeholder="Ex.: Quer saber mais? Comenta QUERO 👇"></div>
+    <div class="f"><label for="f_tags">Hashtags padrão</label><input type="text" id="f_tags" placeholder="#exemplo #outra"></div>
+    <h3>Fotos</h3>
+    <label class="switch" style="margin:0"><input type="checkbox" id="f_padrao" checked><span aria-hidden="true"></span>Incluir as 20 fotos padrão</label>
+    <div class="pfotos" id="f_fotos"></div>
+    <label class="upl" id="f_upl"><input type="file" id="f_file" accept="image/*" multiple>+ Enviar fotos do projeto (ficam no formato vertical)</label>
+    <p class="hint" id="f_fmsg"></p>
+    <div class="pactions">
+      <button class="btn danger sm" id="f_del" type="button">Excluir projeto</button>
+      <div class="row"><button class="btn ghost" id="f_cancel" type="button">Cancelar</button><button class="btn" id="f_save" type="button">Salvar projeto</button></div>
+    </div>
+    <p class="hint" id="f_msg"></p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+__JS__
+</script>
